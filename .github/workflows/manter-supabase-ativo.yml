@@ -1,10 +1,10 @@
 name: Manter Supabase ativo
 
 # O plano gratuito do Supabase pausa o projeto após 7 dias sem uso.
-# Esta consulta de baixo custo consulta o banco (função public.ping) para evitar a pausa.
+# Todo dia consulta o banco (função public.ping, que lê uma tabela) para evitar a pausa.
 on:
   schedule:
-    - cron: "0 12 * * 1,4" # segunda e quinta, 12:00 UTC
+    - cron: "17 11 * * *" # todos os dias, 11:17 UTC (minuto fora do horário cheio, que o GitHub atrasa)
   workflow_dispatch:
 
 jobs:
@@ -13,7 +13,7 @@ jobs:
     steps:
       - name: Consultar o banco
         run: |
-          curl --fail --silent --show-error -X POST \
+          curl --fail --silent --show-error --retry 3 --retry-delay 10 -X POST \
             "https://lavcrgenirayjcxsgomc.supabase.co/rest/v1/rpc/ping" \
             -H "apikey: sb_publishable_c4sMdfEu2UMMRcqTzNXVuw_6gt_U7JV" \
             -H "Content-Type: application/json" -d '{}'

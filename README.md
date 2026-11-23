@@ -91,7 +91,7 @@ O `next.config.ts` inclui `public/brand/**` na função do relatório; sem isso 
 
 - Hospedagem em produção: **Netlify** (`netlify.toml`), publicando a partir do GitHub. Cada publicação gasta créditos:
   junte várias mudanças em um só envio.
-- `.github/workflows/manter-supabase-ativo.yml` consulta o banco duas vezes por semana para ele não pausar no plano gratuito.
+- `.github/workflows/manter-supabase-ativo.yml` consulta o banco todo dia para ele não pausar no plano gratuito.
 - Mudanças no banco (migrations) são aplicadas direto no Supabase e não ficam neste repositório.
 
 ## Documentos do projeto
