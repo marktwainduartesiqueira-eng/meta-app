@@ -1,5 +1,6 @@
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { displayName } from "@/lib/names";
+import { formatarTelefone } from "@/lib/aluno/formato";
 import PerfilForm from "./perfil-form";
 
 export const metadata = { title: "Meu perfil" };
@@ -19,6 +20,7 @@ export default async function PerfilPage() {
         apelido={profile.apelido ?? ""}
         email={profile.email ?? ""}
         preview={displayName(profile)}
+        whatsapp={profile.whatsapp ? formatarTelefone(profile.whatsapp) : ""}
       />
     </div>
   );

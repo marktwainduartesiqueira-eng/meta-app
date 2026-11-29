@@ -39,6 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/", label: "Início" },
     { href: "/pesquisa", label: "Pesquisa" },
     { href: "/coleta", label: "Coleta" },
+    { href: "/alunos", label: "Alunos" },
     ...(profile.papel === "admin"
       ? [
           { href: "/importar-historico", label: "Importar histórico" },

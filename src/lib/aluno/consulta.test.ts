@@ -125,3 +125,39 @@ describe("cópia do resultado", () => {
     expect(lido.items.map((x) => x.id)).toEqual([1, 2]);
   });
 });
+
+import { cadastroAluno, formatarTelefone, mensagemCodigo, normalizarWhatsapp, situacaoAluno } from "./formato";
+
+describe("cadastro do aluno pela equipe", () => {
+  it("normaliza o WhatsApp para o formato wa.me", () => {
+    expect(normalizarWhatsapp("(11) 91234-5678")).toBe("5511912345678");
+    expect(normalizarWhatsapp("+55 11 91234-5678")).toBe("5511912345678");
+    expect(normalizarWhatsapp("1132345678")).toBe("551132345678");
+    expect(normalizarWhatsapp("12345")).toBeNull();
+    expect(normalizarWhatsapp("(01) 91234-5678")).toBeNull();
+    expect(formatarTelefone("5511912345678")).toBe("(11) 91234-5678");
+  });
+  it("valida nome, WhatsApp e consultor com Zod", () => {
+    const id = "a975c28e-4078-4815-82a1-5d02f414eaa0";
+    expect(cadastroAluno.safeParse({ nome: " Ana ", whatsapp: "11912345678", consultantId: id }).data).toEqual({
+      nome: "Ana",
+      whatsapp: "5511912345678",
+      consultantId: id,
+    });
+    expect(cadastroAluno.safeParse({ nome: "A", whatsapp: "11912345678", consultantId: id }).success).toBe(false);
+    expect(cadastroAluno.safeParse({ nome: "Ana", whatsapp: "123", consultantId: id }).success).toBe(false);
+    expect(cadastroAluno.safeParse({ nome: "Ana", whatsapp: "11912345678", consultantId: "x" }).success).toBe(false);
+  });
+  it("mensagem do código igual ao PRD", () => {
+    expect(mensagemCodigo("Ana", "https://app/login", "MT-7K4P-92QX")).toBe(
+      'Olá, Ana! Seu acesso à pesquisa da Metta Estudantil está pronto. Entre em https://app/login, toque em "Sou aluno" e digite o código MT-7K4P-92QX. Você tem 1 consulta por dia, por 3 meses a partir do primeiro acesso. O código é pessoal.',
+    );
+  });
+  it("situação do aluno", () => {
+    const agora = new Date("2026-12-01T12:00:00Z");
+    expect(situacaoAluno({ first_access_at: null, expires_at: null, blocked_at: null }, agora)).toBe("Ainda não acessou");
+    expect(situacaoAluno({ first_access_at: "2026-11-01", expires_at: "2027-02-01", blocked_at: null }, agora)).toBe("Ativo");
+    expect(situacaoAluno({ first_access_at: "2026-08-01", expires_at: "2026-11-01", blocked_at: null }, agora)).toBe("Vencido");
+    expect(situacaoAluno({ first_access_at: null, expires_at: null, blocked_at: "2026-11-30" }, agora)).toBe("Bloqueado");
+  });
+});

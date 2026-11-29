@@ -65,7 +65,10 @@
       em ordem misturada, consulta extra sem repetir faculdade, limite diário (3 chamadas simultâneas → 1 aceita),
       Minhas consultas, PDF (1 página, total = itens, nome do cadastro), WhatsApp do consultor (e após transferência),
       aluno não abre consulta/PDF de outro (404), funções novas negadas sem login
-- **Próxima tarefa:** etapa 5 do PRD (aba Alunos para consultor/admin e campo WhatsApp em Meu perfil)
+- [x] Etapa 5 (código): campo WhatsApp em Meu perfil (server action + Zod), aba `/alunos` (novo aluno, lista com
+      situação, transferir todos para admin) e ficha `/alunos/[id]` (código, enviar pelo WhatsApp, renovar, bloquear,
+      trocar código, consulta extra, corrigir dados, transferir, histórico); link "Alunos" no menu
+- **Pendente da etapa 5:** teste no navegador com login da equipe (Mark entra no painel do navegador)
 
 ---
 

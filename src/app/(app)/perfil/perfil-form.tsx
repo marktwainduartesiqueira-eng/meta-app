@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { salvarWhatsapp } from "./actions";
 
-export default function PerfilForm({ id, nome, apelido, email, preview }: { id: string; nome: string; apelido: string; email: string; preview: string }) {
+export default function PerfilForm({ id, nome, apelido, email, preview, whatsapp }: { id: string; nome: string; apelido: string; email: string; preview: string; whatsapp: string }) {
   const router = useRouter();
   const [nomeV, setNomeV] = useState(nome);
   const [apelidoV, setApelidoV] = useState(apelido);
+  const [whatsV, setWhatsV] = useState(whatsapp);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -15,6 +17,13 @@ export default function PerfilForm({ id, nome, apelido, email, preview }: { id: 
     e.preventDefault();
     setBusy(true);
     setMsg("");
+    if (whatsV !== whatsapp) {
+      const w = await salvarWhatsapp(whatsV);
+      if (w.erro) {
+        setBusy(false);
+        return setMsg(w.erro);
+      }
+    }
     const { error } = await createClient()
       .from("profiles")
       .update({ nome: nomeV.trim(), apelido: apelidoV.trim() || null })
@@ -36,6 +45,20 @@ export default function PerfilForm({ id, nome, apelido, email, preview }: { id: 
       <label className="block text-sm font-semibold">
         Nome completo
         <input value={nomeV} onChange={(e) => setNomeV(e.target.value)} className={input} />
+      </label>
+      <label className="block text-sm font-semibold">
+        WhatsApp
+        <input
+          value={whatsV}
+          onChange={(e) => setWhatsV(e.target.value)}
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="(11) 91234-5678"
+          className={input}
+        />
+        <span className="mt-1 block text-xs font-normal text-muted">
+          Os alunos que você atende falam com você por este número. Obrigatório para gerar códigos de acesso.
+        </span>
       </label>
       <label className="block text-sm font-semibold">
         E-mail
