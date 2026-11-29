@@ -75,8 +75,10 @@
       pesquisa e PDF da equipe iguais ("5 melhores de 51")
 - [x] `SUPABASE_SERVICE_ROLE_KEY` cadastrada no Netlify pelo Mark (marcada como segredo)
 - [x] Etapa 7: `README.md`, `CLAUDE.md`, `PRODUCT.md` e este arquivo atualizados
-- **Próxima tarefa:** publicar a área do aluno (merge de `feat/area-do-aluno` em `main` + push), só quando o Mark
-  disser "pode publicar". Depois: conferir em produção com um aluno fictício e apagá-lo.
+- [x] Publicado em 29/11/2026 com autorização do Mark ("pode publicar"): `feat/area-do-aluno` juntada na `main` e
+      enviada (`4416e86`). Conferido em produção com aluno fictício (apagado): login por código, consulta, PDF e
+      bloqueio das rotas da equipe
+- **Próxima tarefa:** resolver os pontos "antes de abrir para alunos reais" abaixo, com autorização do Mark
 - **Antes de abrir para alunos reais (PRD §8, não feito):** notas suspeitas na base (ex.: Anhembi Morumbi AC 2024.2 =
   176), estimativas com só 1–2 edições, e o PDF (nome longo, linha vermelha sobre valores) — cada um só com autorização.
 - **Pendências de cadastro:** Layla sem WhatsApp no perfil; Larissa e Aline ainda sem conta no app.
