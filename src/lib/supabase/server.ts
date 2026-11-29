@@ -29,6 +29,8 @@ export interface Profile {
   email: string | null;
   papel: "admin" | "consultor";
   ativo: boolean;
+  /** Formato wa.me (55 + DDD + número); obrigatório para gerar código de aluno. */
+  whatsapp: string | null;
 }
 
 /** Usuário logado + perfil, ou null. Em cache por requisição (layout e página compartilham). */
@@ -40,7 +42,7 @@ export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
   if (!id) return null;
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id,nome,apelido,email,papel,ativo")
+    .select("id,nome,apelido,email,papel,ativo,whatsapp")
     .eq("id", id)
     .single();
   return (profile as Profile | null) ?? null;

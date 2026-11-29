@@ -47,8 +47,12 @@
 - [x] WhatsApp gravado nas contas existentes (Gabriel e Mark). Layla, Larissa e Aline: pendente
 - **Atenção para a etapa 3:** neste projeto o `service_role` não tem leitura em nenhuma tabela (só nas funções).
   O servidor do aluno vai precisar de funções a mais ou de `grant` mínimo — mostrar o SQL ao Mark antes.
-- **Mudança proposta em arquivo protegido (aguardando autorização):** `src/lib/supabase/` — cliente de servidor
-  com `SUPABASE_SERVICE_ROLE_KEY` (exclusivo de servidor) e `whatsapp` no tipo `Profile`
+- **Arquivo protegido — autorizado pelo Mark em 29/11/2026:** `src/lib/supabase/` — novo `admin.ts` (cliente de
+  servidor com `SUPABASE_SERVICE_ROLE_KEY`, `server-only`) e `whatsapp` no tipo `Profile`
+- [x] Etapa 3 (código): `src/lib/aluno/` (código, token, sessão, com testes), login "Sou aluno" (`/login`), saída
+      (`/api/aluno/sair`), `/aluno` (saudação e validade), regras de rota no `src/proxy.ts` e no layout da equipe
+- **Pendente da etapa 3:** SQL `sql/area-do-aluno-etapa3.sql` (correção das modalidades com espaço + `aluno_sair`)
+  aguardando aprovação; `SUPABASE_SERVICE_ROLE_KEY` no `.env.local` para testar o login de ponta a ponta
 
 ---
 

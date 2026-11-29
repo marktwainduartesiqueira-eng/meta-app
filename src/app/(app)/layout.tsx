@@ -1,5 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { COOKIE_ALUNO } from "@/lib/aluno/token";
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
 import { displayName } from "@/lib/names";
 import { MorphicNavbar } from "@/components/kokonutui/morphic-navbar";
@@ -7,6 +10,8 @@ import SignOutButton from "./sign-out-button";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const profile = await getCurrentProfile();
+  // Segunda camada (além do proxy): sessão de aluno nunca vê rotas da equipe.
+  if (!profile && (await cookies()).has(COOKIE_ALUNO)) redirect("/aluno");
   if (!profile || !profile.ativo) {
     // Não redireciona para /login: o proxy devolveria para cá e criaria um laço.
     return (
