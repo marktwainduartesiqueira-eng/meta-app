@@ -67,6 +67,30 @@ export interface SearchOutput {
   error: string | null;
 }
 
+/**
+ * Agrupa as linhas do histórico por curso e calcula a chance de cada um, SEM limite de quantidade.
+ * É a mesma montagem usada por runSearch (que depois filtra, ordena e corta em MAX_RESULTS);
+ * a área do aluno usa a lista completa para sortear as 3 faculdades.
+ */
+export function agruparCursos(rows: HistRow[], nota: number | null): { editions: string[]; list: SearchItem[] } {
+  const editions = [...new Set(rows.map((r) => r.edicao))].sort();
+  const byCourse = new Map<number, { info: HistRow; byEd: Map<string, HistRow> }>();
+  for (const r of rows) {
+    const c = byCourse.get(r.course_id) ?? { info: r, byEd: new Map() };
+    c.byEd.set(r.edicao, r);
+    byCourse.set(r.course_id, c);
+  }
+  const list = [...byCourse.entries()].map(([id, c]) => ({
+    id,
+    ...c,
+    res: estimateChance(
+      nota,
+      editions.map((e) => ({ edicao: e, ref: c.byEd.get(e) ? referenceScore(c.byEd.get(e)!) : null })),
+    ),
+  }));
+  return { editions, list };
+}
+
 export async function runSearch(supabase: SupabaseClient, sp: SearchParams): Promise<SearchOutput> {
   const modalidade = MODALIDADES.includes(sp.modalidade ?? "") ? sp.modalidade! : "AC";
   const parsed = sp.nota ? Number(sp.nota.replace(",", ".")) : null;
@@ -91,24 +115,8 @@ export async function runSearch(supabase: SupabaseClient, sp: SearchParams): Pro
   const { data, error } = await query;
   const rows = (data ?? []) as HistRow[];
 
-  const editions = [...new Set(rows.map((r) => r.edicao))].sort();
-  const byCourse = new Map<number, { info: HistRow; byEd: Map<string, HistRow> }>();
-  for (const r of rows) {
-    const c = byCourse.get(r.course_id) ?? { info: r, byEd: new Map() };
-    c.byEd.set(r.edicao, r);
-    byCourse.set(r.course_id, c);
-  }
-
-  const list = [...byCourse.entries()]
-    .map(([id, c]) => ({
-      id,
-      ...c,
-      res: estimateChance(
-        nota,
-        editions.map((e) => ({ edicao: e, ref: c.byEd.get(e) ? referenceScore(c.byEd.get(e)!) : null })),
-      ),
-    }))
-    .filter((c) => !sp.so_chances || ["Alta", "Média"].includes(c.res.chance));
+  const { editions, list: todos } = agruparCursos(rows, nota);
+  const list = todos.filter((c) => !sp.so_chances || ["Alta", "Média"].includes(c.res.chance));
 
   // Com nota informada: melhores chances primeiro (e, no empate, a referência mais recente mais alta).
   if (nota !== null) {

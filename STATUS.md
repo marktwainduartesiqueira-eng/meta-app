@@ -56,7 +56,11 @@
 - [x] Etapa 3 testada de ponta a ponta com aluno fictício (apagado depois): login com código em minúsculas e sem
       hífens, validade de 3 meses gravada, cookie HttpOnly, rotas da equipe voltam para /aluno, bloqueio derruba a
       sessão e impede novo login, Sair apaga a sessão, 6ª tentativa errada recebe "aguarde 15 minutos"
-- **Próxima tarefa:** etapa 4 do PRD (tela do aluno, sorteio das 3 faculdades, histórico, PDF e WhatsApp)
+- [x] Etapa 4 (código): `agruparCursos` em `src/lib/search.ts` (lista completa; pesquisa da equipe igual, com teste),
+      sorteio (`src/lib/aluno/sorteio.ts`), validação Zod e WhatsApp (`formato.ts`), leituras (`dados.ts`), tela
+      `/aluno` com confirmação, `/aluno/consultas`, `/aluno/consultas/[id]`, PDF `/api/aluno/relatorio/[id]`
+- **Pendente da etapa 4:** aprovar e aplicar `sql/area-do-aluno-etapa4.sql` (funções de leitura do servidor do aluno);
+  depois testar com aluno fictício
 
 ---
 

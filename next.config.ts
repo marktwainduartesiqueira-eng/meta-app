@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   // sem isso, hospedagens serverless não incluem esses arquivos na função.
   outputFileTracingIncludes: {
     "/api/relatorio": ["./public/brand/**/*"],
+    "/api/aluno/relatorio/[id]": ["./public/brand/**/*"],
   },
   turbopack: {
     rules: {
