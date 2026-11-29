@@ -68,7 +68,14 @@
 - [x] Etapa 5 (código): campo WhatsApp em Meu perfil (server action + Zod), aba `/alunos` (novo aluno, lista com
       situação, transferir todos para admin) e ficha `/alunos/[id]` (código, enviar pelo WhatsApp, renovar, bloquear,
       trocar código, consulta extra, corrigir dados, transferir, histórico); link "Alunos" no menu
-- **Pendente da etapa 5:** teste no navegador com login da equipe (Mark entra no painel do navegador)
+- [x] Etapa 5 testada com login do Mark (admin) e aluno fictício (apagado): WhatsApp inválido recusado no perfil;
+      cadastro gera código e abre a ficha; mensagem do WhatsApp igual ao PRD; Renovar desativado antes do 1º acesso e,
+      vencido, renova a partir de hoje; consulta extra, trocar código, bloquear/desbloquear e transferir (um e todos)
+      funcionam; auditoria registra o autor sem o código; botões de 44px e sem rolagem lateral no celular;
+      pesquisa e PDF da equipe iguais ("5 melhores de 51")
+- **Próxima tarefa:** etapa 7 do PRD — atualizar `README.md`, `CLAUDE.md`, `PRODUCT.md` e os trechos antigos
+  ("fase 2, jan/2027", "pesquisa de 3 dias", "login só de consultor"); publicar só com "pode publicar"
+  (antes: cadastrar `SUPABASE_SERVICE_ROLE_KEY` no Netlify)
 
 ---
 
