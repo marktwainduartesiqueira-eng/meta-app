@@ -53,7 +53,10 @@
       (`/api/aluno/sair`), `/aluno` (saudação e validade), regras de rota no `src/proxy.ts` e no layout da equipe
 - [x] SQL da etapa 3 aprovado e aplicado (migração `area_do_aluno_etapa3`): modalidades no formato do banco
       ("AC - PPIQ") e função `aluno_sair` (só service_role)
-- **Pendente da etapa 3:** `SUPABASE_SERVICE_ROLE_KEY` no `.env.local` para testar o login de ponta a ponta
+- [x] Etapa 3 testada de ponta a ponta com aluno fictício (apagado depois): login com código em minúsculas e sem
+      hífens, validade de 3 meses gravada, cookie HttpOnly, rotas da equipe voltam para /aluno, bloqueio derruba a
+      sessão e impede novo login, Sair apaga a sessão, 6ª tentativa errada recebe "aguarde 15 minutos"
+- **Próxima tarefa:** etapa 4 do PRD (tela do aluno, sorteio das 3 faculdades, histórico, PDF e WhatsApp)
 
 ---
 
