@@ -51,8 +51,9 @@
   servidor com `SUPABASE_SERVICE_ROLE_KEY`, `server-only`) e `whatsapp` no tipo `Profile`
 - [x] Etapa 3 (código): `src/lib/aluno/` (código, token, sessão, com testes), login "Sou aluno" (`/login`), saída
       (`/api/aluno/sair`), `/aluno` (saudação e validade), regras de rota no `src/proxy.ts` e no layout da equipe
-- **Pendente da etapa 3:** SQL `sql/area-do-aluno-etapa3.sql` (correção das modalidades com espaço + `aluno_sair`)
-  aguardando aprovação; `SUPABASE_SERVICE_ROLE_KEY` no `.env.local` para testar o login de ponta a ponta
+- [x] SQL da etapa 3 aprovado e aplicado (migração `area_do_aluno_etapa3`): modalidades no formato do banco
+      ("AC - PPIQ") e função `aluno_sair` (só service_role)
+- **Pendente da etapa 3:** `SUPABASE_SERVICE_ROLE_KEY` no `.env.local` para testar o login de ponta a ponta
 
 ---
 
