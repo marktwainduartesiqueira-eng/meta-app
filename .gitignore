@@ -45,3 +45,8 @@ next-env.d.ts
 /CódigoGihTube/
 /Claude outputs/
 .claude/settings.local.json
+
+# PRD da área do aluno: contém números de WhatsApp (repositório público)
+/PRD-area-do-aluno.md
+/backups/
+/sql/

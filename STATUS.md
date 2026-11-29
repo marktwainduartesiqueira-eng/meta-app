@@ -33,6 +33,23 @@
 - **Decisões em aberto:** publicar os commits; mover `CódigoGihTube/` (códigos de recuperação do GitHub) para um
   gerenciador de senhas; `Claude outputs/` guarda uma cópia idêntica do `PRD.md` e pode ser apagada
 
+### Sessão de 29/11/2026 — Área do Aluno (PRD em `PRD-area-do-aluno.md`, fora do git)
+
+- [x] Etapa 1: branch `feat/area-do-aluno`; backup do banco no schema `backup_20261129` (cópia das 8 tabelas,
+      contagens conferidas; não exposto pela API)
+- [x] Etapa 2: SQL aprovado pelo Mark e aplicado (migração `area_do_aluno_etapa2` no histórico do Supabase;
+      cópia local em `sql/`, fora do git): `profiles.whatsapp`, `students`, `student_queries`, `student_seen`,
+      `student_credits`, `student_sessions`, `login_attempts`, RLS, auditoria de alunos sem o código, funções
+      `renovar_aluno`, `trocar_codigo_aluno`, `aluno_login`, `aluno_sessao`, `aluno_registrar_consulta`
+- [x] Simulação (transação desfeita): consultor cria e vê só os seus; não transfere; admin sem WhatsApp não gera
+      código; login grava 3 meses; 2ª consulta do dia recusada; extra liberada funciona; bloquear derruba a sessão;
+      código nunca vai para o `audit_log`; sem login nenhuma tabela responde
+- [x] WhatsApp gravado nas contas existentes (Gabriel e Mark). Layla, Larissa e Aline: pendente
+- **Atenção para a etapa 3:** neste projeto o `service_role` não tem leitura em nenhuma tabela (só nas funções).
+  O servidor do aluno vai precisar de funções a mais ou de `grant` mínimo — mostrar o SQL ao Mark antes.
+- **Mudança proposta em arquivo protegido (aguardando autorização):** `src/lib/supabase/` — cliente de servidor
+  com `SUPABASE_SERVICE_ROLE_KEY` (exclusivo de servidor) e `whatsapp` no tipo `Profile`
+
 ---
 
 ## Em andamento
