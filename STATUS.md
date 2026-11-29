@@ -2,7 +2,7 @@
 
 > Atualizado a cada sessão. A próxima IA começa lendo este arquivo.
 
-**Última atualização:** 14/11/2026
+**Última atualização:** 29/11/2026
 **Fase:** Preparação (pré-execução)
 **Prazo de lançamento da v1:** 20/11/2026
 
@@ -16,8 +16,8 @@
 - [x] Decisões: Vercel (hospedagem), Cloudflare (DNS), Supabase Pro
 - [x] Escopo da v1 definido: Home, Assessoria, Sobre, Curso,
       Aprovados, Blog, Contato, Privacidade
-- [x] Fase 2 definida: área do aluno com pesquisa de 3 dias
-      (jan/2027)
+- [x] ~~Fase 2: área do aluno com pesquisa de 3 dias (jan/2027)~~ — substituída pelo
+      `PRD-area-do-aluno.md` (29/11/2026): acesso por código, 1 consulta por dia por 3 meses
 - [x] Depoimentos: Layla confirmou autorizações assinadas
 
 ### Sessão de 14/11/2026 — design e organização do app interno
@@ -73,9 +73,15 @@
       vencido, renova a partir de hoje; consulta extra, trocar código, bloquear/desbloquear e transferir (um e todos)
       funcionam; auditoria registra o autor sem o código; botões de 44px e sem rolagem lateral no celular;
       pesquisa e PDF da equipe iguais ("5 melhores de 51")
-- **Próxima tarefa:** etapa 7 do PRD — atualizar `README.md`, `CLAUDE.md`, `PRODUCT.md` e os trechos antigos
-  ("fase 2, jan/2027", "pesquisa de 3 dias", "login só de consultor"); publicar só com "pode publicar"
-  (antes: cadastrar `SUPABASE_SERVICE_ROLE_KEY` no Netlify)
+- [x] `SUPABASE_SERVICE_ROLE_KEY` cadastrada no Netlify pelo Mark (marcada como segredo)
+- [x] Etapa 7: `README.md`, `CLAUDE.md`, `PRODUCT.md` e este arquivo atualizados
+- **Próxima tarefa:** publicar a área do aluno (merge de `feat/area-do-aluno` em `main` + push), só quando o Mark
+  disser "pode publicar". Depois: conferir em produção com um aluno fictício e apagá-lo.
+- **Antes de abrir para alunos reais (PRD §8, não feito):** notas suspeitas na base (ex.: Anhembi Morumbi AC 2024.2 =
+  176), estimativas com só 1–2 edições, e o PDF (nome longo, linha vermelha sobre valores) — cada um só com autorização.
+- **Pendências de cadastro:** Layla sem WhatsApp no perfil; Larissa e Aline ainda sem conta no app.
+- **Fora do escopo, sugerido:** atualizar o Next.js (16.4.3 tem falhas moderadas; corrigidas a partir da 16.4.5) e
+  revogar `TRUNCATE`/`TRIGGER` do papel anônimo nas tabelas antigas.
 
 ---
 
@@ -117,8 +123,8 @@
 
 1. **Senha Registro.br** — bloqueador para Etapa 5. Não bloqueia
    Etapa 1 a 4. Resolver em paralelo.
-2. **Algoritmo de 3 por dia (fase 2):** opção A (ranking) ou B
-   (mistura de chance)? Decisão depois do lançamento da v1.
+2. ~~Algoritmo de 3 por dia~~ — decidido no PRD da área do aluno: sorteio de 1 Alta, 1 Média
+   e 1 Baixa (completa com o que houver), sem repetir faculdade na mesma modalidade.
 
 ---
 

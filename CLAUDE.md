@@ -37,9 +37,11 @@ npm run typecheck    # Tipos
 ## Estrutura (resumo)
 
 - `src/app/(public)/` — site público (sem login) — **planejado, ainda não criado**
-- `src/app/(app)/` — sistema interno (login obrigatório)
-- `src/app/api/` — endpoints (relatório, leads)
+- `src/app/(app)/` — sistema interno (login obrigatório), inclusive a aba `alunos/`
+- `src/app/aluno/` — área do aluno (sessão por código; fora do layout da equipe)
+- `src/app/api/` — endpoints (relatório da equipe; `aluno/relatorio/[id]` e `aluno/sair`)
 - `src/lib/` — regras de negócio **(arquivos protegidos — ver AGENTS.md)**
+- `src/lib/aluno/` — código, sessão, sorteio das 3 faculdades, validação e WhatsApp (com testes)
 - `src/proxy.ts` — proteção de rotas (no Next 16, o middleware se chama proxy)
 - `src/components/` — componentes React de terceiros (KokonutUI)
 - `public/brand/` — logo e QR Code (ver `README.md`)
@@ -48,7 +50,10 @@ npm run typecheck    # Tipos
 ## Decisões importantes
 
 1. Site público não tem simulador. Formulário leva ao WhatsApp.
-2. Login é só de consultor. Área do aluno fica para fase 2 (jan/2027).
+2. Dois logins: equipe (e-mail e senha, Supabase Auth) e aluno (só um código `MT-XXXX-XXXX`,
+   sessão própria, sem conta no Supabase Auth). O aluno vê apenas `/aluno`: 1 consulta por dia,
+   3 faculdades por consulta, por 3 meses a partir do primeiro acesso. Especificação:
+   `PRD-area-do-aluno.md` (local, fora do git, porque tem números de WhatsApp).
 3. Relatório é brinde do pacote de assessoria, não produto separado.
 4. Checkout do curso é externo (Eduzz). Aulas na Astron Members.
 

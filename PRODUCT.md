@@ -8,7 +8,9 @@ web
 
 ## Users
 
-Equipe interna da Metta Estudantil (assessoria de FIES): cerca de 7 pessoas em vários locais do Brasil, muitas vezes no celular, atendendo alunos com prazo curto. Dois papéis: **Admin** (tudo, incluindo importar histórico e aprovar usuários) e **Consultor** (tudo, menos importar histórico). Há dois admins, entre eles a Layla.
+Equipe interna da Metta Estudantil (assessoria de FIES): cerca de 7 pessoas em vários locais do Brasil, muitas vezes no celular, atendendo alunos com prazo curto. Dois papéis: **Admin** (tudo, incluindo importar histórico, aprovar usuários e transferir alunos entre consultores) e **Consultor** (tudo, menos importar histórico; na aba Alunos, só os próprios alunos). Há dois admins, entre eles a Layla.
+
+**Aluno contratante** (desde 29/11/2026): entra só com o código enviado pelo consultor, quase sempre no celular. Por 3 meses a partir do primeiro acesso, faz 1 consulta por dia (nota, modalidade e um estado) e recebe 3 faculdades com a chance estimada, revê as próprias consultas, baixa o PDF e fala com o consultor pelo WhatsApp. Não vê nada da equipe.
 
 Tarefa central: informar a nota do ENEM de um aluno, ver as 5 melhores faculdades com a chance estimada e entregar um relatório em PDF.
 
@@ -28,7 +30,7 @@ Ferramenta feita sob medida para o método da Metta: histórico por edição com
 
 ## Capabilities and Constraints
 
-- **As funções não mudam:** pesquisa, estimativa de chance, coleta, importação de histórico, PDF e auditoria permanecem como estão. Mudanças são só de design e responsividade do web app.
+- **As funções da equipe não mudam:** pesquisa, estimativa de chance, coleta, importação de histórico, PDF e auditoria permanecem como estão. A área do aluno (PRD-area-do-aluno.md) é a única função nova e reutiliza a mesma base, o mesmo cálculo de chance, o mesmo PDF e o mesmo gráfico, sem alterá-los.
 - **Intocáveis por decisão do usuário:** o estilo do relatório em PDF e a forma como os gráficos são construídos (`mini-chart.tsx`, `history-chart.tsx`). Nenhum comportamento novo (carregamento, validação, confirmação, filtros).
 - Arquivos protegidos (AGENTS.md): `src/lib/chance.ts`, `src/lib/collect/**`, `src/lib/import/**`, `src/lib/pdf/**`, `src/lib/supabase/**`. Alterar só com autorização explícita.
 - Só o web app Metta Estudantil pode ser alterado; o projeto "Site Layla Panini" nunca é tocado.
