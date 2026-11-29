@@ -59,8 +59,13 @@
 - [x] Etapa 4 (código): `agruparCursos` em `src/lib/search.ts` (lista completa; pesquisa da equipe igual, com teste),
       sorteio (`src/lib/aluno/sorteio.ts`), validação Zod e WhatsApp (`formato.ts`), leituras (`dados.ts`), tela
       `/aluno` com confirmação, `/aluno/consultas`, `/aluno/consultas/[id]`, PDF `/api/aluno/relatorio/[id]`
-- **Pendente da etapa 4:** aprovar e aplicar `sql/area-do-aluno-etapa4.sql` (funções de leitura do servidor do aluno);
-  depois testar com aluno fictício
+- [x] SQL da etapa 4 aprovado e aplicado (migração `area_do_aluno_etapa4`: `aluno_historico`, `aluno_contexto`,
+      `aluno_vistos`, `aluno_consultas`, `aluno_consulta`; só service_role)
+- [x] Etapa 4 testada com 2 alunos fictícios (apagados depois): confirmação antes de gastar, 1 Alta + 1 Média + 1 Baixa
+      em ordem misturada, consulta extra sem repetir faculdade, limite diário (3 chamadas simultâneas → 1 aceita),
+      Minhas consultas, PDF (1 página, total = itens, nome do cadastro), WhatsApp do consultor (e após transferência),
+      aluno não abre consulta/PDF de outro (404), funções novas negadas sem login
+- **Próxima tarefa:** etapa 5 do PRD (aba Alunos para consultor/admin e campo WhatsApp em Meu perfil)
 
 ---
 

@@ -72,12 +72,14 @@ export function ResultadoLista({ items, editions, nota }: { items: SearchItem[];
     <ul className="stagger grid gap-4">
       {items.map((it) => {
         const n = edicoesComNota(it);
-        const local = [it.info.municipio, it.info.campus].filter(Boolean).join(" · ");
+        // Cidade e campus muitas vezes vêm iguais na planilha ("Guarujá · Guarujá"): mostra uma vez só.
+        const local = [...new Set([it.info.municipio, it.info.campus].map((v) => v?.trim()).filter(Boolean))].join(" · ");
+        const nome = it.info.ies_nome.replace(/\s*-\s*$/, ""); // tira o hífen solto no fim de alguns nomes
         return (
           <li key={it.id} className="rounded-2xl border border-border bg-white p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="t-item text-brand-dark">{it.info.ies_nome}</h3>
+                <h3 className="t-item text-brand-dark">{nome}</h3>
                 <p className="text-sm text-muted">
                   {local ? `${local} · ` : ""}
                   {it.info.uf}
