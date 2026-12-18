@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { estimateChance, referenceScore } from "@/lib/chance";
 import { MODALIDADES, type HistRowCompleta } from "@/lib/dominio";
 import { lerNotaLivre } from "@/lib/nota";
-import HistoryChart from "./history-chart";
+import HistoryChart from "@/components/graficos/history-chart";
 
 /** Notas zero ou ausentes na planilha viram "sem nota". */
 const notaOuNulo = (n: number | null) => (n && n > 0 ? n : null);

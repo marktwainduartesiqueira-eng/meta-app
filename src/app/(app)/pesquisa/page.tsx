@@ -4,7 +4,7 @@ import { referenceScore } from "@/lib/chance";
 import { MODALIDADES } from "@/lib/dominio";
 import { runSearch } from "@/lib/search";
 import EstadosSelect from "./estados-select";
-import MiniChart from "./mini-chart";
+import MiniChart from "@/components/graficos/mini-chart";
 import { campoFiltro, seloChance } from "@/lib/ui";
 
 export const metadata = { title: "Pesquisa" };

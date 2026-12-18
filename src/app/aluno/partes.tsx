@@ -4,7 +4,7 @@ import type { SearchItem } from "@/lib/search";
 import { edicoesComNota } from "@/lib/aluno/sorteio";
 import { linkWhatsApp, mensagemConsultor } from "@/lib/aluno/whatsapp";
 import type { ContextoAluno } from "@/lib/aluno/dados";
-import MiniChart from "@/app/(app)/pesquisa/mini-chart";
+import MiniChart from "@/components/graficos/mini-chart";
 import { seloChance } from "@/lib/ui";
 
 export const botao =
