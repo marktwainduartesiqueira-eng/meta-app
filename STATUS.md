@@ -140,8 +140,24 @@
 - **Não implementado de propósito (parte B, exige nova autorização do Mark):** guardar no banco qual faculdade foi ligada
   a qual linha, para a próxima edição já vir preenchida. Precisaria de tabela nova, RLS, migração e mudança em
   `src/lib/supabase/**` (protegido). Desenho proposto a seguir, sem nada aplicado
-- **Próxima tarefa:** etapa 6 do PRD (fechamento: build, STATUS, resumo do resultado medido e pedido de revisão ao Mark,
-  sem publicar) e o desenho da parte B para o Mark decidir
+- [x] Etapa 6 (fechamento), branch `feat/coleta-fechamento`: verificação final e desenho da parte B em
+      `PROPOSTA-memoria-coleta-banco.md` (**só proposta; nada implementado nem aplicado**)
+- **RESULTADO FINAL MEDIDO (lista AC 2026.2 e a base real):** das 46 pendências, **restam 9 em revisar** (meta: no máximo
+  9; estimativa do PRD: ~3) + 3 "prováveis" que pedem um clique; 146 casam sozinhas (eram 112). **As 112 que já casavam
+  seguem na mesma linha (112 de 112).** Os 34 casamentos novos foram conferidos à mão. Linhas da base criadas, movidas ou
+  apagadas: nenhuma (6.000 → 6.000 linhas; 0 células alteradas fora das colunas de coleta F:M)
+- **Restam em revisar (9):** PUC-PR Toledo, INTA Tianguá, Qualin Penedo, Moinhos de Vento, Sete Lagoas e Rio Preto (sem
+  linha equivalente na base: o Mark adiciona), Estácio Quixadá (linha duplicada na base: limpar à mão), Anísio Teixeira
+  e Norte de Minas (a base tem outro código de IES). Observação: há uma linha "Faculdade UNINTA Tianguá" (IES 20548) na
+  base, que não foi casada por segurança com o INTA Tianguá (IES 2111)
+- **Verificação final:** 120 testes, tipos e build passam; lint sem erros novos (os 4 de antes: `mini-chart.tsx` e
+  `usuarios`); nenhum arquivo protegido fora de `src/lib/collect/**` foi alterado
+- **Limites e pendências para o Mark:** (1) só a lista AC foi medida: AC-PPIQ, AC-PcD, CAD, CAD-PPIQ e CAD-PcD precisam
+  ser enviadas para o mesmo teste; (2) a tela de Coleta foi conferida pelo Mark, mas conferir de novo com uma lista real
+  antes de publicar; (3) a parte B (banco) espera decisão e nova autorização; (4) **branches empilhadas**: a mais nova,
+  `feat/coleta-fechamento`, contém todas as etapas (`feat/coleta-casamento` → `-texto-cidade` → `-linhas-sem-codigo` →
+  `-avisos` → `-memoria` → `-fechamento`); juntar só essa na `main` e **publicar só com o "pode publicar" do Mark**
+- **Próxima tarefa:** o Mark revisa; depois juntar `feat/coleta-fechamento` na `main` e, só com autorização, publicar
 - **Limite:** só a lista AC está no computador; AC-PPIQ, AC-PcD, CAD, CAD-PPIQ e CAD-PcD ainda não foram medidas
 
 ---
