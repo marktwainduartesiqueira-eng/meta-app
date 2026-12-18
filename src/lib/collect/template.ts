@@ -1,5 +1,6 @@
 import { mapColumns, sheetModality, type Rows } from "../import/compilado";
 import { normalizeText } from "./status";
+import { cidadeNoCampus } from "./texto";
 import type { ModalityCode, SheetCollection } from "./types";
 
 export interface TemplateEntry {
@@ -84,11 +85,18 @@ function jaccard(a: Set<string>, b: Set<string>): number {
   return inter / (a.size + b.size - inter);
 }
 
-/** O município da lista aparece no texto livre do campus/IES da planilha-base (ex.: "Campus Palmas/TO"). */
+/**
+ * O município da lista aparece no texto do campus da planilha-base (ex.: "Campus Palmas/TO")?
+ * Só o campus conta: procurar também no nome da IES gerava empate falso quando o nome contém a cidade
+ * (Mineiros GO, Ribeirão Preto SP). A comparação ignora acento, "de/da", z/s e o estado colado ao nome.
+ */
 function cityMatches(c: SheetCollection, e: TemplateEntry): boolean {
-  const city = normalizeText(c.meta.municipio);
-  if (!city) return false;
-  return normalizeText(`${e.campus} ${e.iesNome}`).includes(city);
+  return cidadeNoCampus(c.meta.municipio, e.campus);
+}
+
+/** Último recurso: a cidade só aparece no NOME da IES da base ("Faculdade Santo Agostinho de Itabuna"). */
+function cityInIesName(c: SheetCollection, e: TemplateEntry): boolean {
+  return cidadeNoCampus(c.meta.municipio, e.iesNome);
 }
 
 function score(c: SheetCollection, e: TemplateEntry): number {
@@ -122,11 +130,16 @@ export function matchToTemplate(c: SheetCollection, idx: TemplateIndex): MatchRe
   }
 
   // Os códigos de curso mudam entre edições; IES igual + UF igual + município igual (e único) é seguro.
-  const sameCity = pool.filter(
-    (e) => e.iesCodigo === c.meta.iesCodigo && (!c.meta.uf || c.meta.uf === e.uf) && cityMatches(c, e),
-  );
+  const sameIes = pool.filter((e) => e.iesCodigo === c.meta.iesCodigo && (!c.meta.uf || c.meta.uf === e.uf));
+  const sameCity = sameIes.filter((e) => cityMatches(c, e));
   if (sameCity.length === 1) return { status: "auto", entry: sameCity[0], suggestions, reason: "" };
   if (sameCity.length > 1) {
+    return { status: "revisar", entry: null, suggestions, reason: "VÁRIAS LINHAS COM A MESMA IES E MUNICÍPIO" };
+  }
+  // Nenhuma linha cita a cidade no campus: só então olha o nome da IES, e só com um único candidato.
+  const byName = sameIes.filter((e) => cityInIesName(c, e));
+  if (byName.length === 1) return { status: "auto", entry: byName[0], suggestions, reason: "" };
+  if (byName.length > 1) {
     return { status: "revisar", entry: null, suggestions, reason: "VÁRIAS LINHAS COM A MESMA IES E MUNICÍPIO" };
   }
   return { status: "revisar", entry: null, suggestions, reason: "FACULDADE NÃO CORRESPONDIDA" };

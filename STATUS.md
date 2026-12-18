@@ -99,7 +99,18 @@
       `Tabelas/baseline-casamento-AC-26.2.json` (fora do git)
 - **Medido antes de mudar (AC 2026.2):** 158 registros, 112 automáticos, 46 pendentes (40 "faculdade não
   correspondida" + 6 "várias linhas com a mesma IES e município")
-- **Próxima tarefa:** etapa 2 do PRD (normalização de texto, cidade só no campus, comparação tolerante)
+- [x] Etapa 2 (textos e cidade), branch `feat/coleta-texto-cidade`: `src/lib/collect/texto.ts` (normalização, "São Luíz" =
+      "São Luís", "Lauro Freitas" = "Lauro de Freitas", cidade lida só no texto do campus) e `cityMatches` em
+      `template.ts` passou a usar o campus. **Parada de regressão relatada ao Mark:** a regra à risca derrubava 5 das 112
+      já casadas (a cidade só aparecia no nome da IES da base: Itabuna, Lorena, Teresina, Unigranrio, Garanhuns).
+      **Ajuste aprovado pelo Mark (18/12/2026):** o nome da IES entra só como último recurso, quando nenhum campus cita
+      a cidade e sobra um único candidato da mesma IES e estado; com dois ou mais, vai para revisar.
+- **Medido após a etapa 2 (AC 2026.2):** 112 de 112 seguem na mesma linha; 5 casamentos novos conferidos à mão (Dom Bosco
+  e Ceuma em São Luís, Mineiros, UNIME em Lauro de Freitas, UNAERP em Ribeirão Preto); pendências 46 → 41
+- **Atenção para a etapa 4:** esses casamentos que dependem do nome da IES (e os 5 novos) devem aparecer na lista
+  "casadas por nome ou cidade" para o Mark conferir antes de baixar
+- **Próxima tarefa:** etapa 3 do PRD (linhas da base sem código, desempate pelo campus, nível "provável",
+  `matchAllToTemplate`)
 - **Limite:** só a lista AC está no computador; AC-PPIQ, AC-PcD, CAD, CAD-PPIQ e CAD-PcD ainda não foram medidas
 
 ---

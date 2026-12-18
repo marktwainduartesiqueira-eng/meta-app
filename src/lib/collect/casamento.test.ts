@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as T from "./template";
 import { indexTemplate, matchToTemplate, type MatchResult } from "./template";
 import type { SheetCollection } from "./types";
-import { BASE_AC, FAC, abaBase } from "./test-fixtures";
+import { BASE_AC, FAC, abaBase, faculdade, linha } from "./test-fixtures";
 
 /*
  * Casamento da faculdade (lista do MEC) com a linha da planilha-base. Seção 7 do PRD
@@ -172,5 +172,48 @@ describe("NOVO — o app nunca altera a base", () => {
     casa(FAC.codigosIguais);
     for (const c of Object.values(FAC)) matchToTemplate(c, i);
     expect(JSON.stringify(aba.rows)).toBe(antes);
+  });
+});
+
+describe("Cidade no nome da IES da base: só como último recurso (ajuste aprovado na etapa 2)", () => {
+  // Reproduz as 5 faculdades que casavam só porque o nome da IES da base cita a cidade (Itabuna, Lorena...).
+  const base = indexTemplate([
+    abaBase("AC", [
+      // O campus NÃO cita a cidade; o nome da IES cita. Um único candidato da IES 400 em SP.
+      linha("SP", "FACULDADE SANTO ANTÔNIO DE ITAPEVA (400)", "Campus Principal - Avenida Central (410)"),
+      // IES 401 em SP: duas linhas cuja IES cita a cidade, e nenhum campus a cita → ambíguo.
+      linha("SP", "FACULDADE DE ITARARÉ (401)", "Campus Norte (420)"),
+      linha("SP", "FACULDADE DE ITARARÉ (401)", "Campus Sul (421)"),
+      // IES 402: um campus cita a cidade; o outro só tem a cidade no nome da IES → o campus manda (sem empate).
+      linha("SP", "FACULDADE DE PIRACAIA (402)", "Campus Piracaia (430)"),
+      linha("SP", "FACULDADE DE PIRACAIA (402)", "Campus Bragança (431)"),
+    ]),
+  ]);
+  const f = (iesNome: string, iesCodigo: string, municipio: string, uf = "SP") =>
+    faculdade({ uf, municipio, iesNome, iesCodigo, cursoCodigo: "999", campus: `${iesNome} - SEDE` });
+
+  it("um único candidato da mesma IES e estado, com a cidade só no nome da IES, ainda casa", () => {
+    const m = matchToTemplate(f("FACULDADE SANTO ANTÔNIO DE ITAPEVA", "400", "ITAPEVA"), base);
+    expect(status(m)).toBe("auto");
+    expect(m.entry?.cursoCodigo).toBe("410");
+  });
+
+  it("dois candidatos que só citam a cidade no nome da IES vão para revisar (nunca chuta)", () => {
+    const m = matchToTemplate(f("FACULDADE DE ITARARÉ", "401", "ITARARÉ"), base);
+    expect(status(m)).toBe("revisar");
+    expect(m.entry).toBeNull();
+    expect(m.reason).toBe("VÁRIAS LINHAS COM A MESMA IES E MUNICÍPIO");
+  });
+
+  it("se um campus cita a cidade, ele manda e o nome da IES não é consultado", () => {
+    const m = matchToTemplate(f("FACULDADE DE PIRACAIA", "402", "PIRACAIA"), base);
+    expect(status(m)).toBe("auto");
+    expect(m.entry?.cursoCodigo).toBe("430");
+  });
+
+  it("estado diferente nunca casa, nem pelo nome da IES", () => {
+    const m = matchToTemplate(f("FACULDADE SANTO ANTÔNIO DE ITAPEVA", "400", "ITAPEVA", "MG"), base);
+    expect(status(m)).toBe("revisar");
+    expect(m.entry).toBeNull();
   });
 });
