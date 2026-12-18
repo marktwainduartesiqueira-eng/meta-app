@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { estimateChance, referenceScore, type ChanceResult } from "./chance";
-import { ESTADOS, MODALIDADES, type HistRow } from "./dominio";
+import { estimateChance, referenceScore, type Chance, type ChanceResult } from "./chance";
+import { ESTADOS, MODALIDADES, MODALIDADE_PADRAO, type HistRow } from "./dominio";
 import { lerNotaLivre } from "./nota";
 
 export type SearchParams = Record<string, string | undefined>;
@@ -30,7 +30,11 @@ export function parseUfQuotas(raw: string): Map<string, number> {
   return out;
 }
 
-const CHANCE_RANK: Record<string, number> = { Alta: 0, Média: 1, Baixa: 2, Improvável: 3, "Sem histórico": 4 };
+/** Da melhor para a pior chance: ordena a pesquisa e define a preferência do sorteio do aluno. */
+export const ORDEM_CHANCE: Chance[] = ["Alta", "Média", "Baixa", "Improvável", "Sem histórico"];
+
+/** Chances aceitas pelo filtro "só chance Alta/Média". */
+export const CHANCES_BOAS: Chance[] = ["Alta", "Média"];
 
 export interface SearchOutput {
   modalidade: string;
@@ -68,7 +72,7 @@ export function agruparCursos(rows: HistRow[], nota: number | null): { editions:
 }
 
 export async function runSearch(supabase: SupabaseClient, sp: SearchParams): Promise<SearchOutput> {
-  const modalidade = MODALIDADES.includes(sp.modalidade ?? "") ? sp.modalidade! : "AC";
+  const modalidade = MODALIDADES.includes(sp.modalidade ?? "") ? sp.modalidade! : MODALIDADE_PADRAO;
   const nota = lerNotaLivre(sp.nota);
   const q = (sp.q ?? "").trim();
 
@@ -91,7 +95,7 @@ export async function runSearch(supabase: SupabaseClient, sp: SearchParams): Pro
   const rows = (data ?? []) as HistRow[];
 
   const { editions, list: todos } = agruparCursos(rows, nota);
-  const list = todos.filter((c) => !sp.so_chances || ["Alta", "Média"].includes(c.res.chance));
+  const list = todos.filter((c) => !sp.so_chances || CHANCES_BOAS.includes(c.res.chance));
 
   // Com nota informada: melhores chances primeiro (e, no empate, a referência mais recente mais alta).
   if (nota !== null) {
@@ -99,7 +103,7 @@ export async function runSearch(supabase: SupabaseClient, sp: SearchParams): Pro
       const last = [...editions].reverse().map((e) => c.byEd.get(e)).find((r) => r && referenceScore(r));
       return last ? (referenceScore(last) ?? 0) : 0;
     };
-    list.sort((a, b) => CHANCE_RANK[a.res.chance] - CHANCE_RANK[b.res.chance] || latest(b) - latest(a));
+    list.sort((a, b) => ORDEM_CHANCE.indexOf(a.res.chance) - ORDEM_CHANCE.indexOf(b.res.chance) || latest(b) - latest(a));
   }
 
   let shown = list.slice(0, MAX_RESULTS);

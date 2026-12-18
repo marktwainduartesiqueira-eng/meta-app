@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ESTADOS, MODALIDADES } from "@/lib/dominio";
+import { ESTADOS, MODALIDADES, MODALIDADE_PADRAO } from "@/lib/dominio";
 import { campo } from "@/lib/ui";
 import { MODALIDADE_NOME, nomeEstado } from "@/lib/dominio";
 import { fmtNota, lerNota } from "@/lib/nota";
@@ -15,7 +15,7 @@ import { consultar, type EstadoConsulta } from "./actions";
 export default function ConsultaForm() {
   const [estado, action, pending] = useActionState<EstadoConsulta, FormData>(consultar, {});
   const [nota, setNota] = useState("");
-  const [modalidade, setModalidade] = useState("AC");
+  const [modalidade, setModalidade] = useState(MODALIDADE_PADRAO);
   const [uf, setUf] = useState("");
   const [confirmando, setConfirmando] = useState(false);
   const [aviso, setAviso] = useState("");

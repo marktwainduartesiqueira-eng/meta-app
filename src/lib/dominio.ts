@@ -13,6 +13,9 @@ export const nomeEstado = (uf: string) => ESTADOS.find(([u]) => u === uf)?.[1] ?
 
 export const MODALIDADES = ["AC", "AC - PPIQ", "AC - PcD", "CAD", "CAD - PPIQ", "CAD - PcD"];
 
+/** Modalidade escolhida quando a pessoa ainda não escolheu nenhuma. */
+export const MODALIDADE_PADRAO = "AC";
+
 /** Nomes das modalidades para leigos. */
 export const MODALIDADE_NOME: Record<string, string> = {
   AC: "Ampla concorrência",

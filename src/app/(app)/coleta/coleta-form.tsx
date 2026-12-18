@@ -16,6 +16,7 @@ import {
   type DiagnosticoBase,
   type ResumoModalidade,
 } from "@/lib/collect/avisos";
+import { MODALIDADE_PADRAO } from "@/lib/dominio";
 import { campoFiltroComRotulo } from "@/lib/ui";
 
 type NumKey = "inscritos" | "preSelecionados" | "postergados" | "desistentes" | "reprovados" | "posicaoUltimoChamado" | "notaUltimoAprovado";
@@ -280,7 +281,7 @@ export default function ColetaForm() {
     return { m, total: list.length, pending: list.filter((j) => status(j).length > 0).length };
   });
   const unknown = jobs.filter((j) => !j.c.modality).length;
-  const activeTab = tab ?? tabStats.find((t) => t.total > 0)?.m ?? "AC";
+  const activeTab = tab ?? tabStats.find((t) => t.total > 0)?.m ?? MODALIDADE_PADRAO;
   const shown = jobs.filter(
     (j) => (j.c.modality ?? "?") === activeTab && (!onlyPending || status(j).length > 0),
   );

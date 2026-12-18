@@ -9,7 +9,7 @@ export interface MiniPoint {
   pos: number | null;
 }
 
-const fmtNota = (v: unknown) => (typeof v === "number" ? v.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "");
+const rotuloNota = (v: unknown) => (typeof v === "number" ? v.toLocaleString("pt-BR", { maximumFractionDigits: 2 }) : "");
 const RED = "#dc2626";
 
 function Tick({ x, y, payload, byEd }: { x?: number; y?: number; payload?: { value: string }; byEd: Map<string, MiniPoint> }) {
@@ -34,7 +34,7 @@ function AlunoLabel({ viewBox, aluno }: { viewBox?: { x: number; y: number; widt
     <g>
       <rect x={x} y={viewBox.y - 17} width={w} height={15} rx={3} fill={RED} />
       <text x={x + w / 2} y={viewBox.y - 6} textAnchor="middle" fontSize={10} fontWeight={700} fill="#fff">
-        Aluno {fmtNota(aluno)}
+        Aluno {rotuloNota(aluno)}
       </text>
     </g>
   );
@@ -72,7 +72,7 @@ export default function MiniChart({ data, aluno }: { data: MiniPoint[]; aluno: n
             <YAxis yAxisId="nota" domain={[min, max]} hide />
             <YAxis yAxisId="pos" domain={[0, posMax]} hide />
             <Bar yAxisId="nota" dataKey="nota" fill="#2563eb" radius={[3, 3, 0, 0]} maxBarSize={38} isAnimationActive={false}>
-              <LabelList dataKey="nota" position="top" fontSize={11} fill="#0f172a" formatter={fmtNota} />
+              <LabelList dataKey="nota" position="top" fontSize={11} fill="#0f172a" formatter={rotuloNota} />
             </Bar>
             <Bar yAxisId="pos" dataKey="posBar" fill="#f59e0b" radius={[3, 3, 0, 0]} maxBarSize={38} isAnimationActive={false}>
               <LabelList dataKey="posBar" position="top" fontSize={11} fill="#92400e" formatter={(v) => (typeof v === "number" ? `${v}º` : "")} />

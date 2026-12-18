@@ -4,7 +4,7 @@
  */
 
 /** Palavras sem valor para comparar nomes de IES, de campus e de cidade. */
-export const PALAVRAS_VAZIAS = new Set(["DE", "DA", "DO", "DAS", "DOS", "E", "CAMPUS", "UNIDADE", "SEDE", "POLO"]);
+const PALAVRAS_VAZIAS = new Set(["DE", "DA", "DO", "DAS", "DOS", "E", "CAMPUS", "UNIDADE", "SEDE", "POLO"]);
 
 /** Tira acentos, pontuação e excesso de espaços; maiúsculas. "São Luíz-MA" → "SAO LUIZ MA". */
 export function normalizar(s: string): string {

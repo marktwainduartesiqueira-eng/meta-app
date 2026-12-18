@@ -101,17 +101,17 @@ export interface MatchResult {
 // --- Parâmetros do casamento (calibrados pelos testes e pela medição com a lista AC 2026.2) ---
 
 /** Nomes de IES com parecença a partir disto são "muito parecidos" (casamento automático por nome). */
-export const SIMILARIDADE_AUTOMATICO = 0.85;
+const SIMILARIDADE_AUTOMATICO = 0.85;
 /** Entre este valor e o anterior: candidato "provável" (pede confirmação). Abaixo: revisar. */
-export const SIMILARIDADE_PROVAVEL = 0.6;
+const SIMILARIDADE_PROVAVEL = 0.6;
 /** Vantagem mínima do melhor candidato sobre o segundo no casamento por nome. Abaixo: revisar. */
-export const MARGEM_CASAMENTO = 0.2;
+const MARGEM_CASAMENTO = 0.2;
 /** Desempate pelo campus: vantagem mínima do melhor sobre o segundo, e pontuação mínima do melhor. */
-export const MARGEM_CAMPUS = 0.3;
-export const PONTUACAO_MINIMA_CAMPUS = 0.5;
+const MARGEM_CAMPUS = 0.3;
+const PONTUACAO_MINIMA_CAMPUS = 0.5;
 /** Casamento "provável" só pelo campus: nome do campus quase igual e com palavras distintivas suficientes. */
-export const PONTUACAO_CAMPUS_FORTE = 0.9;
-export const MIN_PALAVRAS_CAMPUS_FORTE = 2;
+const PONTUACAO_CAMPUS_FORTE = 0.9;
+const MIN_PALAVRAS_CAMPUS_FORTE = 2;
 
 /** Quanto cada método pesa numa disputa por linha: o casamento por código sempre vence os demais. */
 const PESO_METODO: Record<MetodoCasamento, number> = { codigo: 4000, "ies-cidade": 3000, nome: 2000, "ies-unica": 1000, campus: 500 };

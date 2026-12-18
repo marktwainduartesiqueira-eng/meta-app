@@ -69,7 +69,7 @@ async function sheetFiles(zip: JSZip): Promise<Map<string, string>> {
  * estilos, alturas de linha, larguras, formatações condicionais e demais arquivos ficam intactos.
  * Retorna o XML novo e quantas células foram escritas; células com fórmula são puladas.
  */
-export function patchSheetXml(
+function patchSheetXml(
   xml: string,
   edits: Map<number, Map<number, number>>,
 ): { xml: string; written: number; skipped: number } {
@@ -117,7 +117,7 @@ export function patchSheetXml(
 }
 
 /** Textos da tabela de strings compartilhadas, na ordem dos índices. */
-export function parseSharedStrings(xml: string): string[] {
+function parseSharedStrings(xml: string): string[] {
   return [...xml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map((m) =>
     decode([...m[1].replace(/<rPh\b[\s\S]*?<\/rPh>/g, "").matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((t) => t[1]).join("")),
   );
