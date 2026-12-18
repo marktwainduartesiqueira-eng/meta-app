@@ -1,17 +1,16 @@
 // Executa o motor de coleta sobre uma planilha bruta e imprime um resumo (verificação manual).
-import XLSX from "xlsx";
-import { readFileSync } from "node:fs";
 import { collectSheet } from "../../src/lib/collect/sheet";
+import { abrirPlanilha, linhas } from "../_lib/planilha";
 
 const file = process.argv[2];
-const wb = XLSX.read(readFileSync(file), { type: "buffer" });
+const wb = abrirPlanilha(file);
 const rows: Record<string, unknown>[] = [];
 let skipped = 0;
 let review = 0;
 const reasons = new Map<string, number>();
 
 for (const name of wb.SheetNames) {
-  const data = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: "" });
+  const data = linhas(wb.Sheets[name]);
   const out = collectSheet(name, data as never);
   if (!out) {
     skipped++;

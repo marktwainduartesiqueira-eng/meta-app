@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import * as T from "./template";
 import { indexTemplate, matchToTemplate, type MatchResult } from "./template";
 import type { SheetCollection } from "./types";
-import { BASE_AC, FAC, abaBase, faculdade, linha } from "./test-fixtures";
+import { BASE_AC, FAC, abaBase, faculdade, linha } from "./__fixtures__/planilhas";
 
 /*
  * Casamento da faculdade (lista do MEC) com a linha da planilha-base. Seção 7 do PRD
- * "Casamento de faculdades na coleta". Fixtures anônimas em test-fixtures.ts.
+ * "Casamento de faculdades na coleta". Fixtures anônimas em __fixtures__/planilhas.ts.
  *
  * Etapa 1 (testes primeiro): os de REGRESSÃO passam hoje e devem continuar passando; os NOVOS falham
  * hoje e passam ao fim das etapas 2 e 3.

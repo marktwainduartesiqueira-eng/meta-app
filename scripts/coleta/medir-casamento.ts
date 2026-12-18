@@ -14,6 +14,7 @@ import { parseSheet } from "../../src/lib/collect/sheet";
 import { buildCollections } from "../../src/lib/collect/pipeline";
 import * as T from "../../src/lib/collect/template";
 import type { SheetCollection } from "../../src/lib/collect/types";
+import { abrirPlanilha, linhas } from "../_lib/planilha";
 
 const args = process.argv.slice(2);
 const [rawFile, tplFile] = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
@@ -23,8 +24,8 @@ if (!rawFile || !tplFile) {
   process.exit(2);
 }
 
-const rd = (f: string) => XLSX.read(readFileSync(f), { type: "buffer" });
-const rows = (ws: XLSX.WorkSheet) => XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" }) as never;
+const rd = (f: string) => abrirPlanilha(f);
+const rows = (ws: XLSX.WorkSheet) => linhas(ws) as never;
 
 const tpl = rd(tplFile);
 const idx = T.indexTemplate(tpl.SheetNames.map((name) => ({ name, rows: rows(tpl.Sheets[name]) })));

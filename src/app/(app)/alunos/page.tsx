@@ -4,6 +4,7 @@ import { situacaoAluno } from "@/lib/aluno/cadastro";
 import { COLUNAS_ALUNO, SELO_SITUACAO, listarConsultores, type AlunoRow } from "./dados";
 import { NovoAlunoForm, TransferirTodosForm } from "./formularios";
 import { dataBR } from "@/lib/datas";
+import { ehAdmin } from "@/lib/acesso";
 
 export const metadata = { title: "Alunos" };
 
@@ -16,7 +17,7 @@ export default async function AlunosPage() {
     listarConsultores(supabase, me),
   ]);
   const alunos = (data ?? []) as AlunoRow[];
-  const admin = me.papel === "admin";
+  const admin = ehAdmin(me);
   const nomeConsultor = new Map(consultores.map((c) => [c.id, c.nome]));
 
   return (

@@ -17,6 +17,7 @@ import { createClient, getCurrentProfile } from "@/lib/supabase/server";
 import { displayName } from "@/lib/names";
 import ArcoGraduado from "./arco-graduado";
 import { diaDoMesAgora, horaAgora } from "@/lib/datas";
+import { ehAdmin } from "@/lib/acesso";
 
 const PHRASES = [
   "Cada nota conta uma história. Vamos ajudar mais um aluno a conquistar a bolsa?",
@@ -40,7 +41,7 @@ export default async function Home() {
     supabase.from("courses").select("id", { count: "exact", head: true }),
     supabase.from("cutoff_records").select("id", { count: "exact", head: true }),
   ]);
-  const isAdmin = profile?.papel === "admin";
+  const isAdmin = ehAdmin(profile);
   const day = diaDoMesAgora();
   const phrase = PHRASES[day % PHRASES.length];
   const editions = (eds.data ?? []).map((e) => e.codigo as string);

@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getCurrentProfile, createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { perfilAtivo } from "@/lib/acesso";
 import { respostaRelatorioPdf } from "@/lib/relatorio-pdf";
 import { parseUfQuotas, runSearch } from "@/lib/search";
 
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
-  const profile = await getCurrentProfile();
-  if (!profile || !profile.ativo) return new NextResponse("Não autorizado", { status: 401 });
+  if (!(await perfilAtivo())) return new NextResponse("Não autorizado", { status: 401 });
 
   const sp = Object.fromEntries(request.nextUrl.searchParams.entries());
   const supabase = await createClient();

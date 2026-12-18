@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "@/lib/supabase/server";
 import { displayName } from "@/lib/names";
 import type { Situacao } from "@/lib/aluno/cadastro";
+import { ehAdmin } from "@/lib/acesso";
 
 export interface AlunoRow {
   id: string;
@@ -26,7 +27,7 @@ export const COLUNAS_ALUNO = "id,nome,whatsapp,code,consultant_id,first_access_a
 
 /** Consultores que podem ser responsáveis: admin vê a equipe ativa; consultor, só a si mesmo. */
 export async function listarConsultores(supabase: SupabaseClient, me: Profile): Promise<Consultor[]> {
-  if (me.papel !== "admin") return [{ id: me.id, nome: displayName(me), temWhatsapp: !!me.whatsapp }];
+  if (!ehAdmin(me)) return [{ id: me.id, nome: displayName(me), temWhatsapp: !!me.whatsapp }];
   const { data } = await supabase.from("profiles").select("id,nome,apelido,email,whatsapp").eq("ativo", true).order("nome");
   return ((data ?? []) as { id: string; nome: string; apelido: string | null; email: string | null; whatsapp: string | null }[]).map((p) => ({
     id: p.id,

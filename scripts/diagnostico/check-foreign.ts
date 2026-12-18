@@ -1,14 +1,13 @@
-import XLSX from "xlsx";
-import { readFileSync } from "node:fs";
 import { parseSheetMeta } from "../../src/lib/collect/sheet";
+import { abrirPlanilha, linhas } from "../_lib/planilha";
 
-const wb = XLSX.read(readFileSync(process.argv[2]), { type: "buffer" });
+const wb = abrirPlanilha(process.argv[2]);
 let sheetsWithForeign = 0;
 let foreignRows = 0;
 let dupsSameCourse = 0;
 const samples: string[] = [];
 for (const name of wb.SheetNames) {
-  const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: "" }) as unknown[][];
+  const rows = linhas(wb.Sheets[name]) as unknown[][];
   const meta = parseSheetMeta(rows as never);
   if (!meta) continue;
   let foreign = 0;

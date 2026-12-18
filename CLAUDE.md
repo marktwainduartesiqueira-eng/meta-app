@@ -42,6 +42,7 @@ npm run typecheck    # Tipos
 - `src/app/api/` — endpoints (relatório da equipe; `aluno/relatorio/[id]` e `aluno/sair`)
 - `src/lib/` — regras de negócio **(arquivos protegidos — ver AGENTS.md)**
 - `src/lib/aluno/` — código, sessão, sorteio das 3 faculdades, validação e WhatsApp (com testes)
+- `src/lib/dominio.ts`, `nota.ts`, `datas.ts`, `ui.ts`, `acesso.ts` — vocabulário, notas, datas, classes e guardas compartilhados (ver `ARQUITETURA.md`)
 - `src/proxy.ts` — proteção de rotas (no Next 16, o middleware se chama proxy)
 - `src/components/` — componentes React de terceiros (KokonutUI)
 - `public/brand/` — logo e QR Code (ver `README.md`)
@@ -59,6 +60,8 @@ npm run typecheck    # Tipos
 
 ## Para onde pedir ajuda
 
+- `ARQUITETURA.md` — onde mexer para cada tipo de mudança (leia antes de editar)
+- `DECISOES-ESTRUTURA.md` — por que o código está organizado assim
 - `AGENTS.md` — regras de trabalho
 - `PRD.md` — especificação completa
 - `STATUS.md` — estado atual, próxima tarefa

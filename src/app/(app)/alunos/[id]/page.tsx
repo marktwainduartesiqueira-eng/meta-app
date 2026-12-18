@@ -10,6 +10,7 @@ import { type ResultadoSalvo } from "@/lib/aluno/consulta-salva";
 import { COLUNAS_ALUNO, SELO_SITUACAO, listarConsultores, type AlunoRow } from "../dados";
 import { AcoesAluno } from "../formularios";
 import { dataBR, dataHoraBR, hojeISO } from "@/lib/datas";
+import { ehAdmin } from "@/lib/acesso";
 
 export const metadata = { title: "Ficha do aluno" };
 
@@ -41,7 +42,7 @@ export default async function FichaAluno({ params, searchParams }: { params: Pro
   const a = aluno as AlunoRow;
   const lista = (consultas ?? []) as ConsultaRow[];
   const sit = situacaoAluno(a);
-  const admin = me.papel === "admin";
+  const admin = ehAdmin(me);
 
   const h = await headers();
   const origem = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;

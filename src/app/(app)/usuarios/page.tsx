@@ -1,6 +1,7 @@
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
 import UserActions from "./user-actions";
 import { dataBR } from "@/lib/datas";
+import { ehAdmin } from "@/lib/acesso";
 
 interface Row {
   id: string;
@@ -48,7 +49,7 @@ export const metadata = { title: "Usuários" };
 
 export default async function UsuariosPage() {
   const me = await getCurrentProfile();
-  if (me?.papel !== "admin") {
+  if (!ehAdmin(me)) {
     return <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted">Apenas administradores acessam esta página.</p>;
   }
   const supabase = await createClient();

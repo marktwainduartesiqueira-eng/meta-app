@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { indexTemplate } from "./template";
 import type { FillItem } from "./fill-template";
-import { BASE_AC, abaBase, linha } from "./test-fixtures";
+import { BASE_AC, abaBase, linha } from "./__fixtures__/planilhas";
 
 /*
  * Avisos da tela de coleta antes do download (seção 5 do PRD). As funções puras ficarão em

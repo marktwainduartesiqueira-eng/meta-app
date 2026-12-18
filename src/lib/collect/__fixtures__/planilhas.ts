@@ -3,8 +3,8 @@
  * cada causa de pendência observada na lista AC 2026.2. Nenhuma planilha real é copiada para o repositório.
  * Só para testes (não é importado pelo app).
  */
-import type { Rows } from "../import/compilado";
-import type { ModalityCode, SheetCollection } from "./types";
+import type { Rows } from "../../import/compilado";
+import type { ModalityCode, SheetCollection } from "../types";
 
 /** Linha 0 = legenda; linha 1 = títulos (as colunas de coleta são lidas daqui); dados a partir da linha 2. */
 const TITULOS = ["", "", "", "", "", "Nº inscritos faculdade", "Nº Pré- selecionados", "Nº postergados", "Nº Desistentes", "Nº reprovados", "Posição último chamado", "NOTA ENEM - último aprovado", "TX rotacao"];

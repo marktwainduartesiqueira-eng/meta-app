@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient, getCurrentProfile } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/server";
+import { perfilAtivo } from "@/lib/acesso";
 import { whatsappConsultor } from "@/lib/aluno/whatsapp";
 
 /**
@@ -9,8 +10,8 @@ import { whatsappConsultor } from "@/lib/aluno/whatsapp";
  * Validado com Zod no servidor; a RLS só deixa cada um editar o próprio perfil.
  */
 export async function salvarWhatsapp(valor: string): Promise<{ erro: string | null }> {
-  const me = await getCurrentProfile();
-  if (!me?.ativo) return { erro: "Sessão expirada. Entre de novo." };
+  const me = await perfilAtivo();
+  if (!me) return { erro: "Sessão expirada. Entre de novo." };
   const v = valor.trim();
   if (!v) {
     return me.whatsapp
