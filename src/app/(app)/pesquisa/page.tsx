@@ -1,17 +1,11 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { referenceScore, type Chance } from "@/lib/chance";
-import { MODALIDADES, runSearch } from "@/lib/search";
+import { referenceScore } from "@/lib/chance";
+import { MODALIDADES } from "@/lib/dominio";
+import { runSearch } from "@/lib/search";
 import EstadosSelect from "./estados-select";
-import MiniChart from "./mini-chart";
-
-const badge: Record<Chance, string> = {
-  Alta: "bg-emerald-100 text-emerald-800",
-  Média: "bg-amber-100 text-amber-800",
-  Baixa: "bg-orange-100 text-orange-800",
-  Improvável: "bg-red-100 text-red-800",
-  "Sem histórico": "bg-slate-100 text-slate-600",
-};
+import MiniChart from "@/components/graficos/mini-chart";
+import { campoFiltro, seloChance } from "@/lib/ui";
 
 export const metadata = { title: "Pesquisa" };
 
@@ -25,7 +19,7 @@ export default async function Pesquisa({
   const supabase = await createClient();
   const { modalidade, nota, editions, list, total, error } = await runSearch(supabase, sp);
 
-  const input = "w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base";
+  const input = campoFiltro;
   const pdfHref = `/api/relatorio?${new URLSearchParams(Object.entries(sp).filter(([, v]) => v) as [string, string][]).toString()}`;
 
   return (
@@ -112,7 +106,7 @@ export default async function Pesquisa({
                   {c.info.campus} · {c.info.uf} · cód. {c.info.ies_codigo}
                 </p>
                 {nota !== null && (
-                  <span className={`pop mt-3 inline-block rounded-full px-3 py-1 text-sm font-bold ${badge[c.res.chance]}`}>
+                  <span className={`pop mt-3 inline-block rounded-full px-3 py-1 text-sm font-bold ${seloChance[c.res.chance]}`}>
                     {c.res.chance}
                   </span>
                 )}

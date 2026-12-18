@@ -7,6 +7,7 @@ import { createClient, getCurrentProfile } from "@/lib/supabase/server";
 import { displayName } from "@/lib/names";
 import { MorphicNavbar } from "@/components/kokonutui/morphic-navbar";
 import SignOutButton from "./sign-out-button";
+import { ehAdmin } from "@/lib/acesso";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const profile = await getCurrentProfile();
@@ -29,7 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   }
 
   let pendentes = 0;
-  if (profile.papel === "admin") {
+  if (ehAdmin(profile)) {
     const supabase = await createClient();
     const { count } = await supabase.from("profiles").select("id", { count: "exact", head: true }).eq("ativo", false);
     pendentes = count ?? 0;
@@ -40,7 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/pesquisa", label: "Pesquisa" },
     { href: "/coleta", label: "Coleta" },
     { href: "/alunos", label: "Alunos" },
-    ...(profile.papel === "admin"
+    ...(ehAdmin(profile)
       ? [
           { href: "/importar-historico", label: "Importar histórico" },
           { href: "/usuarios", label: "Usuários", badge: pendentes },
@@ -48,7 +49,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       : []),
   ];
 
-  // Mesmos links de antes (admin vê Importar e Usuários); o selo de pendentes continua em "Usuários".
   const navItems = Object.fromEntries(
     links.map((l) => [
       l.href,
@@ -78,7 +78,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <MorphicNavbar items={navItems} compact className="justify-start px-0 py-0" />
           </div>
           <Link href="/perfil" className="ml-auto max-w-[9rem] truncate text-xs text-white/80 hover:text-white sm:ml-0 sm:max-w-none lg:text-sm" title="Editar meu perfil">
-            {displayName(profile)} · {profile.papel === "admin" ? "Admin" : "Consultor"}
+            {displayName(profile)} · {ehAdmin(profile) ? "Admin" : "Consultor"}
           </Link>
           <SignOutButton />
         </div>

@@ -1,11 +1,10 @@
 import type { Chance } from "@/lib/chance";
-import type { SearchItem } from "@/lib/search";
+import { ORDEM_CHANCE, type SearchItem } from "@/lib/search";
 
-/** Quantas faculdades cada consulta do aluno mostra. */
 export const POR_CONSULTA = 3;
 
 /** Ordem de preferência para completar quando faltar algum grupo. */
-const ORDEM: Chance[] = ["Alta", "Média", "Baixa", "Improvável"];
+const ORDEM = ORDEM_CHANCE.filter((c) => c !== "Sem histórico");
 
 /** Número aleatório em [0, 1). Injetável para os testes. */
 export type Rng = () => number;
@@ -41,7 +40,7 @@ export function sortearFaculdades(itens: SearchItem[], vistos: Iterable<number>,
   }
 
   const escolhidos: SearchItem[] = [];
-  for (const c of ["Alta", "Média", "Baixa"] as Chance[]) {
+  for (const c of ORDEM.slice(0, 3)) {
     const g = grupos.get(c)!;
     if (g.length && escolhidos.length < POR_CONSULTA) escolhidos.push(tirar(g, rng));
   }
@@ -52,7 +51,6 @@ export function sortearFaculdades(itens: SearchItem[], vistos: Iterable<number>,
   return embaralhar(escolhidos, rng);
 }
 
-/** Em quantas edições a estimativa se baseia (edições com nota de referência). */
 export function edicoesComNota(it: SearchItem): number {
   return it.res.refs.filter((r) => r.ref !== null).length;
 }

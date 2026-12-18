@@ -13,15 +13,9 @@ import {
   trocarCodigo,
   type Resultado,
 } from "./actions";
+import type { Consultor } from "./dados";
+import { campo } from "@/lib/ui";
 
-export interface Consultor {
-  id: string;
-  nome: string;
-  temWhatsapp: boolean;
-}
-
-export const campo =
-  "mt-1 min-h-11 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
 const botao = "inline-flex min-h-11 items-center justify-center rounded-full px-5 text-sm font-bold transition disabled:opacity-60";
 const primario = `${botao} bg-brand text-white hover:bg-brand/90`;
 const secundario = `${botao} border border-border-strong bg-white text-brand hover:bg-brand/5`;
@@ -32,7 +26,6 @@ function Mensagem({ r }: { r: Resultado }) {
   return null;
 }
 
-/** Novo aluno: nome, WhatsApp e consultor responsável (já preenchido com quem está criando). */
 export function NovoAlunoForm({ eu, admin, consultores }: { eu: string; admin: boolean; consultores: Consultor[] }) {
   const [estado, action, pending] = useActionState<Resultado, FormData>(criarAluno, {});
   return (
@@ -66,7 +59,6 @@ export function NovoAlunoForm({ eu, admin, consultores }: { eu: string; admin: b
   );
 }
 
-/** Admin: transferir todos os alunos de um consultor para outro. */
 export function TransferirTodosForm({ consultores }: { consultores: Consultor[] }) {
   const [estado, action, pending] = useActionState<Resultado, FormData>(transferirTodos, {});
   return (

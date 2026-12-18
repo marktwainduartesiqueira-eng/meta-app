@@ -2,29 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { estimateChance, referenceScore } from "@/lib/chance";
-import HistoryChart from "./history-chart";
+import { MODALIDADES, type HistRowCompleta } from "@/lib/dominio";
+import { lerNotaLivre } from "@/lib/nota";
+import HistoryChart from "@/components/graficos/history-chart";
 
-const MODALIDADES = ["AC", "AC - PPIQ", "AC - PcD", "CAD", "CAD - PPIQ", "CAD - PcD"];
-
-type H = {
-  modalidade: string;
-  edicao: string;
-  ies_nome: string;
-  ies_codigo: string;
-  campus: string | null;
-  municipio: string | null;
-  uf: string;
-  regiao: string;
-  nota_corte: number | null;
-  nota_ultimo_aprovado: number | null;
-  vagas: number | null;
-  inscritos: number | null;
-  pre_selecionados: number | null;
-  postergados: number | null;
-  desistentes: number | null;
-  reprovados: number | null;
-  pos_ultimo_chamado: number | null;
-};
+/** Notas zero ou ausentes na planilha viram "sem nota". */
+const notaOuNulo = (n: number | null) => (n && n > 0 ? n : null);
 
 const f = (n: number | null) => (n === null || n === undefined ? "—" : n.toLocaleString("pt-BR", { maximumFractionDigits: 2 }));
 
@@ -41,20 +24,19 @@ export default async function CursoPage({
 
   const supabase = await createClient();
   const { data } = await supabase.from("v_historico").select("*").eq("course_id", Number(id)).order("edicao");
-  const rows = (data ?? []) as H[];
+  const rows = (data ?? []) as HistRowCompleta[];
   if (rows.length === 0) notFound();
 
   const modalidade = MODALIDADES.includes(sp.modalidade ?? "") ? sp.modalidade! : rows[0].modalidade;
-  const nota = sp.nota ? Number(sp.nota.replace(",", ".")) : null;
-  const alunoNota = nota !== null && Number.isFinite(nota) ? nota : null;
+  const alunoNota = lerNotaLivre(sp.nota);
   const mine = rows.filter((r) => r.modalidade === modalidade);
   const head = rows[0];
 
   const res = estimateChance(alunoNota, mine.map((r) => ({ edicao: r.edicao, ref: referenceScore(r) })));
   const chart = mine.map((r) => ({
     edicao: r.edicao,
-    corte: r.nota_corte && r.nota_corte > 0 ? r.nota_corte : null,
-    ultimo: r.nota_ultimo_aprovado && r.nota_ultimo_aprovado > 0 ? r.nota_ultimo_aprovado : null,
+    corte: notaOuNulo(r.nota_corte),
+    ultimo: notaOuNulo(r.nota_ultimo_aprovado),
     aluno: alunoNota,
   }));
 
@@ -109,8 +91,8 @@ export default async function CursoPage({
             {mine.map((r) => (
               <tr key={r.edicao} className="border-t border-border">
                 <td className="px-4 py-3 font-medium">{r.edicao}</td>
-                <td className="px-4 py-3">{f(r.nota_corte && r.nota_corte > 0 ? r.nota_corte : null)}</td>
-                <td className="px-4 py-3">{f(r.nota_ultimo_aprovado && r.nota_ultimo_aprovado > 0 ? r.nota_ultimo_aprovado : null)}</td>
+                <td className="px-4 py-3">{f(notaOuNulo(r.nota_corte))}</td>
+                <td className="px-4 py-3">{f(notaOuNulo(r.nota_ultimo_aprovado))}</td>
                 <td className="px-4 py-3">{f(r.pos_ultimo_chamado)}</td>
                 <td className="px-4 py-3">{f(r.vagas)}</td>
                 <td className="px-4 py-3">{f(r.inscritos)}</td>

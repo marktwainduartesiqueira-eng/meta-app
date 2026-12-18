@@ -1,13 +1,7 @@
+import { MODALIDADES } from "@/lib/dominio";
 export type ModalityCode = "AC" | "AC - PPIQ" | "AC - PcD" | "CAD" | "CAD - PPIQ" | "CAD - PcD";
 
-export const MODALITY_ORDER: ModalityCode[] = [
-  "AC",
-  "AC - PPIQ",
-  "AC - PcD",
-  "CAD",
-  "CAD - PPIQ",
-  "CAD - PcD",
-];
+export const MODALITY_ORDER = MODALIDADES as ModalityCode[];
 
 /** Categoria lógica de uma situação do candidato, já normalizada. */
 export type StatusKind =

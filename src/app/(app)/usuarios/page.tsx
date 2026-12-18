@@ -1,5 +1,7 @@
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
 import UserActions from "./user-actions";
+import { dataBR } from "@/lib/datas";
+import { ehAdmin } from "@/lib/acesso";
 
 interface Row {
   id: string;
@@ -11,23 +13,8 @@ interface Row {
   created_at: string;
 }
 
-export const metadata = { title: "Usuários" };
-
-export default async function UsuariosPage() {
-  const me = await getCurrentProfile();
-  if (me?.papel !== "admin") {
-    return <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted">Apenas administradores acessam esta página.</p>;
-  }
-  const supabase = await createClient();
-  const { data } = await supabase.from("profiles").select("id,nome,apelido,email,papel,ativo,created_at").order("created_at");
-  const rows = (data ?? []) as Row[];
-  // "Aguardando" = ainda inativo e nunca aprovado; aproximamos por inativo (reativar usa o mesmo botão).
-  const aguardando = rows.filter((r) => !r.ativo);
-  const ativos = rows.filter((r) => r.ativo);
-
-  const fmt = (d: string) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-
-  const Table = ({ list, pendente }: { list: Row[]; pendente: boolean }) => (
+function Tabela({ list, pendente, meId }: { list: Row[]; pendente: boolean; meId: string }) {
+  return (
     <div className="scroll-shadow overflow-x-auto rounded-2xl border border-border bg-card">
       <table className="w-full text-sm">
         <thead className="bg-brand-dark text-left text-sm text-white">
@@ -46,9 +33,9 @@ export default async function UsuariosPage() {
                 {u.apelido && <div className="text-xs text-muted">“{u.apelido}”</div>}
               </td>
               <td className="px-4 py-3">{u.email}</td>
-              <td className="px-4 py-3 whitespace-nowrap">{fmt(u.created_at)}</td>
+              <td className="px-4 py-3 whitespace-nowrap">{dataBR(u.created_at)}</td>
               <td className="px-4 py-3">
-                {u.id === me.id ? <span className="text-xs text-muted">Você</span> : <UserActions id={u.id} ativo={u.ativo} papel={u.papel} pendente={pendente} />}
+                {u.id === meId ? <span className="text-xs text-muted">Você</span> : <UserActions id={u.id} ativo={u.ativo} papel={u.papel} pendente={pendente} />}
               </td>
             </tr>
           ))}
@@ -56,6 +43,21 @@ export default async function UsuariosPage() {
       </table>
     </div>
   );
+}
+
+export const metadata = { title: "Usuários" };
+
+export default async function UsuariosPage() {
+  const me = await getCurrentProfile();
+  if (!ehAdmin(me)) {
+    return <p className="rounded-xl border border-border bg-card p-6 text-sm text-muted">Apenas administradores acessam esta página.</p>;
+  }
+  const supabase = await createClient();
+  const { data } = await supabase.from("profiles").select("id,nome,apelido,email,papel,ativo,created_at").order("created_at");
+  const rows = (data ?? []) as Row[];
+  // "Aguardando" = ainda inativo e nunca aprovado; aproximamos por inativo (reativar usa o mesmo botão).
+  const aguardando = rows.filter((r) => !r.ativo);
+  const ativos = rows.filter((r) => r.ativo);
 
   return (
     <div className="space-y-8">
@@ -68,12 +70,12 @@ export default async function UsuariosPage() {
         <h2 className="t-section mb-3 text-brand-dark">
           Aguardando aprovação / desativados ({aguardando.length})
         </h2>
-        {aguardando.length ? <Table list={aguardando} pendente /> : <p className="text-sm text-muted">Ninguém aguardando.</p>}
+        {aguardando.length ? <Tabela list={aguardando} pendente meId={me.id} /> : <p className="text-sm text-muted">Ninguém aguardando.</p>}
       </section>
 
       <section className="rise">
         <h2 className="t-section mb-3 text-brand-dark">Equipe ativa ({ativos.length})</h2>
-        <Table list={ativos} pendente={false} />
+        <Tabela list={ativos} pendente={false} meId={me.id} />
       </section>
     </div>
   );

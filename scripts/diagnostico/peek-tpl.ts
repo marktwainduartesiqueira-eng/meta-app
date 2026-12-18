@@ -1,10 +1,9 @@
-import XLSX from "xlsx";
-import { readFileSync } from "node:fs";
 import { indexTemplate } from "../../src/lib/collect/template";
+import { abrirPlanilha, linhas } from "../_lib/planilha";
 
-const tpl = XLSX.read(readFileSync(process.argv[2]), { type: "buffer" });
+const tpl = abrirPlanilha(process.argv[2]);
 const idx = indexTemplate(
-  tpl.SheetNames.map((name) => ({ name, rows: XLSX.utils.sheet_to_json(tpl.Sheets[name], { header: 1, raw: true, defval: "" }) as never })),
+  tpl.SheetNames.map((name) => ({ name, rows: linhas(tpl.Sheets[name]) as never })),
 );
 const ac = idx.entries.filter((e) => e.modality === "AC");
 const byUf = new Map<string, number>();

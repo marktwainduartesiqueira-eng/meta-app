@@ -1,10 +1,9 @@
-import XLSX from "xlsx";
-import { readFileSync } from "node:fs";
 import { parseCandidates } from "../../src/lib/collect/sheet";
+import { abrirPlanilha, linhas } from "../_lib/planilha";
 
-const wb = XLSX.read(readFileSync(process.argv[2]), { type: "buffer" });
+const wb = abrirPlanilha(process.argv[2]);
 for (const name of wb.SheetNames) {
-  const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: "" });
+  const rows = linhas(wb.Sheets[name]);
   const { candidates } = parseCandidates(rows as never);
   const by = new Map<string, typeof candidates>();
   for (const c of candidates) by.set(c.inscription, [...(by.get(c.inscription) ?? []), c]);

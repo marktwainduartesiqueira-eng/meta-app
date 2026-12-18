@@ -1,12 +1,12 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ESTADOS, MODALIDADES } from "@/lib/search";
-import { MODALIDADE_NOME, fmtNota, lerNota, nomeEstado } from "@/lib/aluno/formato";
+import { ESTADOS, MODALIDADES, MODALIDADE_PADRAO } from "@/lib/dominio";
+import { campo } from "@/lib/ui";
+import { MODALIDADE_NOME, nomeEstado } from "@/lib/dominio";
+import { fmtNota, lerNota } from "@/lib/nota";
 import { consultar, type EstadoConsulta } from "./actions";
 
-const campo =
-  "mt-1 min-h-11 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
 
 /**
  * Formulário da consulta: nota, modalidade e um estado. Antes de gastar a consulta do dia,
@@ -15,7 +15,7 @@ const campo =
 export default function ConsultaForm() {
   const [estado, action, pending] = useActionState<EstadoConsulta, FormData>(consultar, {});
   const [nota, setNota] = useState("");
-  const [modalidade, setModalidade] = useState("AC");
+  const [modalidade, setModalidade] = useState(MODALIDADE_PADRAO);
   const [uf, setUf] = useState("");
   const [confirmando, setConfirmando] = useState(false);
   const [aviso, setAviso] = useState("");

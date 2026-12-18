@@ -1,10 +1,10 @@
 import XLSX from "xlsx";
-import { readFileSync } from "node:fs";
+import { abrirPlanilha, linhas } from "../_lib/planilha";
 
 const [file, sheet] = process.argv.slice(2);
-const wb = XLSX.read(readFileSync(file), { type: "buffer" });
+const wb = abrirPlanilha(file);
 const name = sheet ?? wb.SheetNames[0];
-const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: "" }) as unknown[][];
+const rows = linhas(wb.Sheets[name]) as unknown[][];
 console.log(file.split("\\").pop(), name, "rows", rows.length);
 for (let i = 0; i < 4; i++) {
   console.log(

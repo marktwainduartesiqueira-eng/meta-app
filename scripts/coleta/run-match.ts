@@ -1,20 +1,19 @@
-import XLSX from "xlsx";
-import { readFileSync } from "node:fs";
 import { parseSheet } from "../../src/lib/collect/sheet";
 import { buildCollections } from "../../src/lib/collect/pipeline";
 import { indexTemplate, matchToTemplate } from "../../src/lib/collect/template";
+import { abrirPlanilha, linhas } from "../_lib/planilha";
 
 const [rawFile, tplFile] = process.argv.slice(2);
-const rd = (f: string) => XLSX.read(readFileSync(f), { type: "buffer" });
+const rd = (f: string) => abrirPlanilha(f);
 const tpl = rd(tplFile);
 const idx = indexTemplate(
-  tpl.SheetNames.map((name) => ({ name, rows: XLSX.utils.sheet_to_json(tpl.Sheets[name], { header: 1, raw: true, defval: "" }) as never })),
+  tpl.SheetNames.map((name) => ({ name, rows: linhas(tpl.Sheets[name]) as never })),
 );
 console.log("template entries:", idx.entries.length, "ref:", tpl.Sheets[tpl.SheetNames[0]]["!ref"]);
 
 const raw = rd(rawFile);
 const parsed = raw.SheetNames.flatMap((n) => {
-  const p = parseSheet(n, XLSX.utils.sheet_to_json(raw.Sheets[n], { header: 1, raw: true, defval: "" }) as never);
+  const p = parseSheet(n, linhas(raw.Sheets[n]) as never);
   return p ? [p] : [];
 });
 const cols = buildCollections(parsed);

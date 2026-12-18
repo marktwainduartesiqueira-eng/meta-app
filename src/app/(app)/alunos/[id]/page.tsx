@@ -2,18 +2,15 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
-import {
-  MODALIDADE_NOME,
-  fmtNota,
-  formatarTelefone,
-  linkWhatsApp,
-  mensagemCodigo,
-  nomeEstado,
-  situacaoAluno,
-  type ResultadoSalvo,
-} from "@/lib/aluno/formato";
-import { COLUNAS_ALUNO, SELO_SITUACAO, dataBR, listarConsultores, type AlunoRow } from "../dados";
+import { MODALIDADE_NOME, nomeEstado } from "@/lib/dominio";
+import { fmtNota } from "@/lib/nota";
+import { formatarTelefone, linkWhatsApp, mensagemCodigo } from "@/lib/aluno/whatsapp";
+import { situacaoAluno } from "@/lib/aluno/cadastro";
+import { type ResultadoSalvo } from "@/lib/aluno/consulta-salva";
+import { COLUNAS_ALUNO, SELO_SITUACAO, listarConsultores, type AlunoRow } from "../dados";
 import { AcoesAluno } from "../formularios";
+import { dataBR, dataHoraBR, hojeISO } from "@/lib/datas";
+import { ehAdmin } from "@/lib/acesso";
 
 export const metadata = { title: "Ficha do aluno" };
 
@@ -27,17 +24,13 @@ interface ConsultaRow {
   results: ResultadoSalvo;
 }
 
-const quando = (iso: string) =>
-  new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
-
-/** Ficha do aluno: código, situação, envio pelo WhatsApp, ações e histórico de consultas. */
 export default async function FichaAluno({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ novo?: string }> }) {
   const [{ id }, { novo }] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const me = (await getCurrentProfile())!;
   const supabase = await createClient();
 
-  const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" }); // AAAA-MM-DD
+  const hoje = hojeISO();
   const [{ data: aluno }, { data: consultas }, { count: extrasHoje }, consultores] = await Promise.all([
     supabase.from("students").select(COLUNAS_ALUNO).eq("id", id).maybeSingle(),
     supabase.from("student_queries").select("id,created_at,nota,modalidade,uf,extra,results").eq("student_id", id).order("created_at", { ascending: false }),
@@ -48,7 +41,7 @@ export default async function FichaAluno({ params, searchParams }: { params: Pro
   const a = aluno as AlunoRow;
   const lista = (consultas ?? []) as ConsultaRow[];
   const sit = situacaoAluno(a);
-  const admin = me.papel === "admin";
+  const admin = ehAdmin(me);
 
   const h = await headers();
   const origem = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("x-forwarded-host") ?? h.get("host")}`;
@@ -122,7 +115,7 @@ export default async function FichaAluno({ params, searchParams }: { params: Pro
             {lista.map((q) => (
               <li key={q.id} className="rounded-2xl border border-border bg-white px-4 py-3">
                 <p className="text-xs font-semibold text-muted tabular">
-                  {quando(q.created_at)}
+                  {dataHoraBR(q.created_at)}
                   {q.extra ? " · consulta extra" : ""}
                 </p>
                 <p className="font-semibold text-brand-dark">

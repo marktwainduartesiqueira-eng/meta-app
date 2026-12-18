@@ -1,9 +1,8 @@
-import XLSX from "xlsx";
-import { readFileSync } from "node:fs";
+import { abrirPlanilha, linhas } from "../_lib/planilha";
 
-const wb = XLSX.read(readFileSync(process.argv[2]), { type: "buffer" });
+const wb = abrirPlanilha(process.argv[2]);
 for (const name of wb.SheetNames) {
-  const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: "" }) as unknown[][];
+  const rows = linhas(wb.Sheets[name]) as unknown[][];
   const blocks: string[] = [];
   rows.forEach((r, i) => {
     const a = String(r[0] ?? "").trim().toUpperCase();

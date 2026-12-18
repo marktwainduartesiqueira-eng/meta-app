@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSessaoAluno } from "@/lib/aluno/sessao";
 import { consultaDoAluno, contextoAluno } from "@/lib/aluno/dados";
-import { MODALIDADE_NOME, fmtNota, lerResultado, nomeEstado } from "@/lib/aluno/formato";
+import { MODALIDADE_NOME, nomeEstado } from "@/lib/dominio";
+import { fmtNota } from "@/lib/nota";
+import { lerResultado } from "@/lib/aluno/consulta-salva";
 import { AvisoEstimativa, BotaoConsultor, LinkVoltar, ResultadoLista, botao, botaoSecundario } from "../../partes";
 import Link from "next/link";
+import { dataBR } from "@/lib/datas";
 
 export const metadata: Metadata = { title: "Resultado da consulta" };
 
@@ -16,7 +19,7 @@ export default async function ResultadoConsulta({ params }: { params: Promise<{ 
   if (!consulta) notFound(); // inexistente ou de outro aluno: a mesma resposta
 
   const { editions, items } = lerResultado(consulta.resultado);
-  const dia = new Date(consulta.createdAt).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  const dia = dataBR(consulta.createdAt);
 
   return (
     <div className="grid gap-4">

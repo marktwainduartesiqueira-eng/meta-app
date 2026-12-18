@@ -2,8 +2,8 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "@/lib/supabase/server";
 import { displayName } from "@/lib/names";
-import type { Situacao } from "@/lib/aluno/formato";
-import type { Consultor } from "./formularios";
+import type { Situacao } from "@/lib/aluno/cadastro";
+import { ehAdmin } from "@/lib/acesso";
 
 export interface AlunoRow {
   id: string;
@@ -17,11 +17,17 @@ export interface AlunoRow {
   created_at: string;
 }
 
+export interface Consultor {
+  id: string;
+  nome: string;
+  temWhatsapp: boolean;
+}
+
 export const COLUNAS_ALUNO = "id,nome,whatsapp,code,consultant_id,first_access_at,expires_at,blocked_at,created_at";
 
 /** Consultores que podem ser responsáveis: admin vê a equipe ativa; consultor, só a si mesmo. */
 export async function listarConsultores(supabase: SupabaseClient, me: Profile): Promise<Consultor[]> {
-  if (me.papel !== "admin") return [{ id: me.id, nome: displayName(me), temWhatsapp: !!me.whatsapp }];
+  if (!ehAdmin(me)) return [{ id: me.id, nome: displayName(me), temWhatsapp: !!me.whatsapp }];
   const { data } = await supabase.from("profiles").select("id,nome,apelido,email,whatsapp").eq("ativo", true).order("nome");
   return ((data ?? []) as { id: string; nome: string; apelido: string | null; email: string | null; whatsapp: string | null }[]).map((p) => ({
     id: p.id,
@@ -29,8 +35,6 @@ export async function listarConsultores(supabase: SupabaseClient, me: Profile): 
     temWhatsapp: !!p.whatsapp,
   }));
 }
-
-export const dataBR = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
 export const SELO_SITUACAO: Record<Situacao, string> = {
   "Ainda não acessou": "bg-slate-100 text-slate-700",

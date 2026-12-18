@@ -91,7 +91,7 @@ describe("collectIndicators", () => {
 
   it("último chamado pula lista de espera e 'outro curso' ao subir", () => {
     const r = collectIndicators(build("PGLOLLL"));
-    // sequência: L(3) L(5) L(6)?? 3 é LE, 4 é O, 5 LE, 6 LE → corte no 3
+    // P G L O L L L: ranks 3, 5, 6 e 7 são lista de espera, o 4 é "outro curso"; o corte é no 3
     expect(r.corteClassificacao).toBe(3);
     expect(r.posicaoUltimoChamado).toBe(2);
   });

@@ -85,6 +85,81 @@
 - **Fora do escopo, sugerido:** atualizar o Next.js (16.4.3 tem falhas moderadas; corrigidas a partir da 16.4.5) e
   revogar `TRUNCATE`/`TRIGGER` do papel anônimo nas tabelas antigas.
 
+### Sessão de 18/12/2026 — Casamento de faculdades na coleta (PRD "Casamento de faculdades na coleta")
+
+- **Arquivo protegido — autorizado pelo Mark em 18/12/2026 (no PRD):** `src/lib/collect/**`. Nenhum outro arquivo
+  protegido (`chance.ts`, `import/**`, `pdf/**`, `supabase/**`) pode ser alterado nesta entrega. A parte B da memória
+  (banco) está **fora**: só propor o desenho e parar.
+- **Objetivo:** das 46 pendências da lista AC 2026.2 (112 de 158 casam hoje), no máximo 9 continuam em revisar, sem
+  mudar nenhuma das 112 já casadas e sem criar, mover ou apagar linhas da base.
+- [x] Etapa 1 (testes primeiro), branch `feat/coleta-casamento`: `src/lib/collect/test-fixtures.ts` (base e
+      faculdades inventadas), `casamento.test.ts` e `avisos.test.ts`. **17 testes novos falham de propósito**
+      (cada um pela causa certa); os de regressão e de segurança passam. Script
+      `scripts/coleta/medir-casamento.ts` (só lê) com `--salvar` e `--comparar`; linha de base das 112 casadas em
+      `Tabelas/baseline-casamento-AC-26.2.json` (fora do git)
+- **Medido antes de mudar (AC 2026.2):** 158 registros, 112 automáticos, 46 pendentes (40 "faculdade não
+  correspondida" + 6 "várias linhas com a mesma IES e município")
+- [x] Etapa 2 (textos e cidade), branch `feat/coleta-texto-cidade`: `src/lib/collect/texto.ts` (normalização, "São Luíz" =
+      "São Luís", "Lauro Freitas" = "Lauro de Freitas", cidade lida só no texto do campus) e `cityMatches` em
+      `template.ts` passou a usar o campus. **Parada de regressão relatada ao Mark:** a regra à risca derrubava 5 das 112
+      já casadas (a cidade só aparecia no nome da IES da base: Itabuna, Lorena, Teresina, Unigranrio, Garanhuns).
+      **Ajuste aprovado pelo Mark (18/12/2026):** o nome da IES entra só como último recurso, quando nenhum campus cita
+      a cidade e sobra um único candidato da mesma IES e estado; com dois ou mais, vai para revisar.
+- **Medido após a etapa 2 (AC 2026.2):** 112 de 112 seguem na mesma linha; 5 casamentos novos conferidos à mão (Dom Bosco
+  e Ceuma em São Luís, Mineiros, UNIME em Lauro de Freitas, UNAERP em Ribeirão Preto); pendências 46 → 41
+- **Atenção para a etapa 4:** esses casamentos que dependem do nome da IES (e os 5 novos) devem aparecer na lista
+  "casadas por nome ou cidade" para o Mark conferir antes de baixar
+- [x] Etapa 3 (linhas sem código e desempate), branch `feat/coleta-linhas-sem-codigo`: `indexTemplate` passou a indexar
+      as linhas da base sem código (só faculdades: estado válido, fora as linhas "Estado:", "Mesorregião:", "TOTAL");
+      `matchToTemplate` ganhou desempate pelo campus, casamento por nome, nível "provável", campo `method` (como casou)
+      e `matchAllToTemplate` (uma linha da base nunca recebe duas faculdades). Parâmetros nomeados em `template.ts`
+      (`SIMILARIDADE_*`, `MARGEM_*`, `PONTUACAO_*`). Casamento "provável" pelo campus (IES com outro código) foi
+      acrescentado para a meta; ele nunca é automático.
+- **Medido após a etapa 3 (AC 2026.2):** 112 de 112 seguem na mesma linha; 146 automáticas (34 novas, todas conferidas
+  à mão), 3 prováveis (um clique) e **9 em revisar** (meta do PRD: no máximo 9, antes 46). Em revisar: PUC-PR Toledo,
+  INTA Tianguá, Qualin Penedo, Moinhos de Vento, Sete Lagoas, Rio Preto (sem linha equivalente na base), Estácio
+  Quixadá (linha duplicada na base: limpar à mão), Anísio Teixeira e Norte de Minas (base com outro código de IES)
+- **Atenção para a etapa 4:** a tela precisa listar tudo que não casou por código (`method` ≠ "codigo") e pedir o clique
+  dos "prováveis"; `coleta-form.tsx` ainda usa `matchToTemplate` por faculdade e só pré-seleciona `status === "auto"`
+- [x] Etapa 4 (avisos na tela), branch `feat/coleta-avisos`: `src/lib/collect/avisos.ts` (`diagnosticarBase`,
+      `celulasPrevistas`, `resumirPorModalidade`, `mensagemDownload`) e `coleta-form.tsx` (arquivo não protegido) passou a
+      usar `matchAllToTemplate`; mostra o diagnóstico da base ao carregar (linhas sem código, repetidas, abas sem título),
+      a lista "casadas por nome, cidade ou campus" (de maior risco para o menor), o botão "Confirmar esta linha" dos
+      prováveis (só entram na planilha depois do clique ou de "Aprovar mesmo assim"), o resumo por modalidade depois do
+      download (alerta quando uma aba grava 0 células) e a mensagem "N faculdades, M células preenchidas"
+- **Verificado de ponta a ponta com a lista AC e a base reais (script, sem a tela):** 149 faculdades em 149 linhas
+  diferentes (nenhuma linha recebe duas), 1.037 células previstas = gravadas, base 6.000 → 6.000 linhas e 0 células
+  alteradas fora das colunas de coleta F:M. **A tela em si não foi vista no navegador** (o navegador embutido não
+  devolveu respostas e a rota pede login): conferir com o Mark antes de publicar
+- **Atenção:** a lista "casadas por nome, cidade ou campus" tem ~135 linhas na AC (130 casam por IES + cidade, porque o
+  código do curso muda a cada edição; só 14 casam por código). Fica fechada quando nada aguarda confirmação
+- [x] Etapa 5 (memória, parte A), branch `feat/coleta-memoria`: `src/lib/collect/memoria.ts` (com testes) grava e lê no
+      navegador, com a mesma chave por edição dos valores à mão (`metta-coleta-manual:<edição>`), também as aprovações
+      ("Aprovar mesmo assim") e as linhas confirmadas ou trocadas; formato antigo continua valendo e JSON quebrado é
+      ignorado; `coleta-form.tsx` usa essas funções e restaura a aprovação ao reprocessar
+- **Não implementado de propósito (parte B, exige nova autorização do Mark):** guardar no banco qual faculdade foi ligada
+  a qual linha, para a próxima edição já vir preenchida. Precisaria de tabela nova, RLS, migração e mudança em
+  `src/lib/supabase/**` (protegido). Desenho proposto a seguir, sem nada aplicado
+- [x] Etapa 6 (fechamento), branch `feat/coleta-fechamento`: verificação final e desenho da parte B em
+      `PROPOSTA-memoria-coleta-banco.md` (**só proposta; nada implementado nem aplicado**)
+- **RESULTADO FINAL MEDIDO (lista AC 2026.2 e a base real):** das 46 pendências, **restam 9 em revisar** (meta: no máximo
+  9; estimativa do PRD: ~3) + 3 "prováveis" que pedem um clique; 146 casam sozinhas (eram 112). **As 112 que já casavam
+  seguem na mesma linha (112 de 112).** Os 34 casamentos novos foram conferidos à mão. Linhas da base criadas, movidas ou
+  apagadas: nenhuma (6.000 → 6.000 linhas; 0 células alteradas fora das colunas de coleta F:M)
+- **Restam em revisar (9):** PUC-PR Toledo, INTA Tianguá, Qualin Penedo, Moinhos de Vento, Sete Lagoas e Rio Preto (sem
+  linha equivalente na base: o Mark adiciona), Estácio Quixadá (linha duplicada na base: limpar à mão), Anísio Teixeira
+  e Norte de Minas (a base tem outro código de IES). Observação: há uma linha "Faculdade UNINTA Tianguá" (IES 20548) na
+  base, que não foi casada por segurança com o INTA Tianguá (IES 2111)
+- **Verificação final:** 120 testes, tipos e build passam; lint sem erros novos (os 4 de antes: `mini-chart.tsx` e
+  `usuarios`); nenhum arquivo protegido fora de `src/lib/collect/**` foi alterado
+- **Limites e pendências para o Mark:** (1) só a lista AC foi medida: AC-PPIQ, AC-PcD, CAD, CAD-PPIQ e CAD-PcD precisam
+  ser enviadas para o mesmo teste; (2) a tela de Coleta foi conferida pelo Mark, mas conferir de novo com uma lista real
+  antes de publicar; (3) a parte B (banco) espera decisão e nova autorização; (4) **branches empilhadas**: a mais nova,
+  `feat/coleta-fechamento`, contém todas as etapas (`feat/coleta-casamento` → `-texto-cidade` → `-linhas-sem-codigo` →
+  `-avisos` → `-memoria` → `-fechamento`); juntar só essa na `main` e **publicar só com o "pode publicar" do Mark**
+- **Próxima tarefa:** o Mark revisa; depois juntar `feat/coleta-fechamento` na `main` e, só com autorização, publicar
+- **Limite:** só a lista AC está no computador; AC-PPIQ, AC-PcD, CAD, CAD-PPIQ e CAD-PcD ainda não foram medidas
+
 ---
 
 ## Em andamento

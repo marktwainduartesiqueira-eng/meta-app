@@ -1,6 +1,6 @@
 import { getCurrentProfile } from "@/lib/supabase/server";
 import { displayName } from "@/lib/names";
-import { formatarTelefone } from "@/lib/aluno/formato";
+import { formatarTelefone } from "@/lib/aluno/whatsapp";
 import PerfilForm from "./perfil-form";
 
 export const metadata = { title: "Meu perfil" };

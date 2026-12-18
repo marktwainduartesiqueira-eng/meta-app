@@ -1,12 +1,13 @@
 import { redirect } from "next/navigation";
 import { getCurrentProfile } from "@/lib/supabase/server";
 import ImportForm from "./import-form";
+import { ehAdmin } from "@/lib/acesso";
 
 export const metadata = { title: "Importar histórico" };
 
 export default async function ImportarHistoricoPage() {
   const profile = await getCurrentProfile();
-  if (profile?.papel !== "admin") redirect("/");
+  if (!ehAdmin(profile)) redirect("/");
   return (
     <div className="max-w-3xl">
       <h1 className="mb-2 t-title text-brand-dark">Importar histórico</h1>

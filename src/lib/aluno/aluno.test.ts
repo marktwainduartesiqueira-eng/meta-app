@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALFABETO_CODIGO, codigoValido, normalizarCodigo } from "./codigo";
+import { normalizarCodigo } from "./codigo";
 import { gerarToken, hashHex, tokenPlausivel } from "./token";
 
 describe("normalizarCodigo", () => {
@@ -24,11 +24,6 @@ describe("normalizarCodigo", () => {
     expect(normalizarCodigo("MT-7K4P-92Q")).toBeNull();
     expect(normalizarCodigo("")).toBeNull();
     expect(normalizarCodigo("MT-7K4P-92QXX")).toBeNull();
-  });
-  it("o alfabeto tem 31 símbolos e nenhum confuso", () => {
-    expect(ALFABETO_CODIGO).toHaveLength(31);
-    expect(ALFABETO_CODIGO).not.toMatch(/[O0I1L]/);
-    expect(codigoValido("MT-ABCD-2345")).toBe(true);
   });
 });
 

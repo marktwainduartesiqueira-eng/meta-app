@@ -2,7 +2,7 @@ const PARTICLES = new Set(["de", "da", "do", "das", "dos", "e"]);
 const cap = (w: string) => (PARTICLES.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
 
 /** Primeiro e segundo nome ("Mark Twain Duarte Siqueira" → "Mark Twain"); partículas como "de" acompanham o nome seguinte. */
-export function shortName(nome: string, email: string | null): string {
+function shortName(nome: string, email: string | null): string {
   const words = nome.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) {
     const local = (email ?? "").split("@")[0];
