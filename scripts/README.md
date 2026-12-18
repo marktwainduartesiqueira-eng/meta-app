@@ -10,6 +10,7 @@ no banco. As planilhas ficam em `Tabelas/` (pasta local, fora do git).
 | `run-collect.ts <bruta.xlsx>` | executa a coleta e imprime um resumo |
 | `run-match.ts <bruta.xlsx> <Tabela Modelo.xlsx>` | mostra a correspondência com a planilha-base |
 | `run-fill.ts <bruta.xlsx> <Tabela Modelo.xlsx> <saida.xlsx>` | preenche a Tabela Modelo e salva |
+| `medir-casamento.ts <bruta.xlsx> <Tabela Modelo.xlsx> [--salvar x.json] [--comparar x.json]` | mede quantas faculdades casam sozinhas, prováveis e em revisar; `--salvar` grava a linha de base e `--comparar` confere que nenhuma já casada mudou de linha (termina com erro se mudar) |
 
 ## `diagnostico/` — inspeção de planilhas
 

@@ -4,9 +4,17 @@ import { useMemo, useState } from "react";
 import * as XLSX from "xlsx";
 import { parseSheet, type ParsedSheet, type Rows } from "@/lib/collect/sheet";
 import { buildCollections } from "@/lib/collect/pipeline";
-import { indexTemplate, matchToTemplate, type MatchResult, type TemplateEntry, type TemplateIndex } from "@/lib/collect/template";
+import { indexTemplate, matchAllToTemplate, type MatchResult, type MetodoCasamento, type TemplateEntry, type TemplateIndex } from "@/lib/collect/template";
 import { fillTemplate, type FillItem } from "@/lib/collect/fill-template";
 import { MODALITY_ORDER, type SheetCollection } from "@/lib/collect/types";
+import {
+  celulasPrevistas,
+  diagnosticarBase,
+  mensagemDownload,
+  resumirPorModalidade,
+  type DiagnosticoBase,
+  type ResumoModalidade,
+} from "@/lib/collect/avisos";
 
 type NumKey = "inscritos" | "preSelecionados" | "postergados" | "desistentes" | "reprovados" | "posicaoUltimoChamado" | "notaUltimoAprovado";
 const NUM_FIELDS: { key: NumKey; label: string }[] = [
@@ -47,6 +55,53 @@ function sheetRows(ws: XLSX.WorkSheet): { rows: Rows; offset: number } {
 
 const tick = () => new Promise((r) => setTimeout(r, 30));
 
+/** Por que uma faculdade foi ligada a uma linha da base sem ser pelos códigos de IES e de curso. */
+const MOTIVO_DO_CASAMENTO: Record<Exclude<MetodoCasamento, "codigo">, string> = {
+  "ies-cidade": "Mesmo código da IES e mesma cidade (o código do curso mudou ou não está na base)",
+  nome: "Linha da base sem código da IES: casada por estado, cidade e nome da IES",
+  "ies-unica": "A IES tem uma única linha neste estado, mas a cidade não está escrita nela",
+  campus: "Mesmo campus e cidade, mas a IES tem outro código ou outro nome na base",
+};
+
+/** Diagnóstico da planilha-base ao carregar: o que costuma passar em silêncio (seção 5.1 do PRD). */
+function DiagnosticoPanel({ d }: { d: DiagnosticoBase }) {
+  const semCodigo = d.semCodigoIes + d.semCodigoCurso + d.semNenhumCodigo;
+  const tudoCerto = semCodigo === 0 && d.duplicadas.length === 0 && d.abasSemTitulos.length === 0;
+  if (tudoCerto) return <p className="rounded-lg bg-emerald-50 px-4 py-2 text-sm text-emerald-800">Diagnóstico da base: sem problemas encontrados.</p>;
+  return (
+    <div className="space-y-2 rounded-2xl border border-border bg-card p-4 text-sm">
+      <h2 className="font-bold text-brand-dark">Diagnóstico da planilha-base</h2>
+      {d.abasSemTitulos.length > 0 && (
+        <p className="rounded-lg bg-red-50 px-3 py-2 font-semibold text-red-800">
+          Atenção: as colunas de coleta (F:M, linha 2) estão sem título na aba {d.abasSemTitulos.join(", ")}. Nada será gravado nessa aba, mesmo que
+          haja faculdades aprovadas. Corrija os títulos na planilha-base antes de baixar.
+        </p>
+      )}
+      {semCodigo > 0 && (
+        <p>
+          <b>{semCodigo}</b> linhas de faculdade (somadas as abas) estão sem algum código: {d.semNenhumCodigo} sem nenhum código, {d.semCodigoCurso} sem o
+          código do curso e {d.semCodigoIes} sem o código da IES. O app agora tenta casá-las por nome e cidade, e lista o que casou assim.
+        </p>
+      )}
+      {d.duplicadas.length > 0 && (
+        <div>
+          <p>
+            <b>{d.duplicadas.length}</b> {d.duplicadas.length === 1 ? "linha repetida" : "linhas repetidas"} na base (mesma IES, mesmo curso e mesmo campus). O app
+            não casa sozinho com linhas repetidas; limpe a duplicata na planilha:
+          </p>
+          <ul className="ml-5 list-disc text-muted">
+            {d.duplicadas.slice(0, 8).map((x) => (
+              <li key={`${x.modalidade}${x.iesCodigo}${x.cursoCodigo}${x.campus}`}>
+                aba {x.modalidade}: IES {x.iesCodigo}, curso {x.cursoCodigo}, {x.campus} ({x.linhas} linhas)
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ColetaForm() {
   const [edition, setEdition] = useState("");
   const [tplFile, setTplFile] = useState<File | null>(null);
@@ -57,6 +112,8 @@ export default function ColetaForm() {
   const [busy, setBusy] = useState(false);
   const [onlyPending, setOnlyPending] = useState(false);
   const [tab, setTab] = useState<string | null>(null);
+  const [diag, setDiag] = useState<DiagnosticoBase | null>(null);
+  const [resumo, setResumo] = useState<ResumoModalidade[] | null>(null);
 
   function loadSaved(): Record<string, Saved> {
     try {
@@ -85,20 +142,22 @@ export default function ColetaForm() {
     if (!tplFile || rawFiles.length === 0) return;
     setBusy(true);
     setJobs([]);
+    setDiag(null);
+    setResumo(null);
     try {
       setMsg("Lendo a planilha-base…");
       await tick();
       const tplBytes = await tplFile.arrayBuffer();
       const twb = XLSX.read(tplBytes, { type: "array" });
       const offsets: Record<string, number> = {};
-      const index = indexTemplate(
-        twb.SheetNames.map((name) => {
-          const { rows, offset } = sheetRows(twb.Sheets[name]);
-          offsets[name] = offset;
-          return { name, rows };
-        }),
-      );
+      const tplSheets = twb.SheetNames.map((name) => {
+        const { rows, offset } = sheetRows(twb.Sheets[name]);
+        offsets[name] = offset;
+        return { name, rows };
+      });
+      const index = indexTemplate(tplSheets);
       setTpl({ bytes: tplBytes, index, offsets });
+      setDiag(diagnosticarBase(tplSheets));
 
       const parsed: ParsedSheet[] = [];
       for (const file of rawFiles) {
@@ -115,8 +174,11 @@ export default function ColetaForm() {
       await tick();
       const saved = loadSaved();
       const entryByKey = new Map(index.entries.map((e) => [entryKey(e), e]));
-      const built: Job[] = buildCollections(parsed).map(({ key, collection }) => {
-        const match = matchToTemplate(collection, index);
+      const colecoes = buildCollections(parsed);
+      // Casa todas de uma vez: cada linha da base recebe no máximo uma faculdade (em disputa, vence o melhor casamento).
+      const casamentos = matchAllToTemplate(colecoes.map((x) => x.collection), index);
+      const built: Job[] = colecoes.map(({ key, collection }, i) => {
+        const match = casamentos[i];
         const sv = saved[key];
         const r = collection.result;
         const values: Record<NumKey, number | null> = {
@@ -140,7 +202,8 @@ export default function ColetaForm() {
           key,
           c: collection,
           match,
-          chosen: savedEntry ?? (match.status === "auto" ? match.entry : null),
+          // "Provável" já vem pré-preenchida, mas só entra na planilha depois do clique de confirmação.
+          chosen: savedEntry ?? (match.status !== "revisar" ? match.entry : null),
           confirmedMatch: !!savedEntry,
           values,
           manual,
@@ -167,7 +230,9 @@ export default function ColetaForm() {
   function reasons(j: Job): string[] {
     const out = [...j.c.result.revisar];
     if (!j.chosen) out.push(`REVISAR — ${j.match.reason || "FACULDADE NÃO CORRESPONDIDA"}`);
-    else if (j.match.status === "revisar" && !j.confirmedMatch) out.push("REVISAR — CONFIRME A CORRESPONDÊNCIA");
+    else if (j.match.status !== "auto" && !j.confirmedMatch) {
+      out.push(j.match.status === "provavel" ? "REVISAR — CORRESPONDÊNCIA PROVÁVEL: CONFIRME A LINHA" : "REVISAR — CONFIRME A CORRESPONDÊNCIA");
+    }
     if (j.chosen && (rowUse.get(entryKey(j.chosen)) ?? 0) > 1) out.push("LINHA DA PLANILHA-BASE USADA POR MAIS DE UMA FACULDADE");
     if (j.divergent.length) out.push("CORREÇÃO MANUAL PRESERVADA DIFERE DO NOVO CÁLCULO");
     return out;
@@ -196,16 +261,14 @@ export default function ColetaForm() {
     try {
       const items: FillItem[] = jobs.filter(exportable).map((j) => ({ entry: j.chosen!, values: j.values }));
       const { bytes, written, skipped, heightsAdjusted } = await fillTemplate(tpl.bytes, tpl.index, items, tpl.offsets);
+      setResumo(resumirPorModalidade(celulasPrevistas(tpl.index, items)));
       const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
       const a = document.createElement("a");
       a.href = url;
       a.download = `Dados Coletados - FIES ${edition}.xlsx`;
       a.click();
       URL.revokeObjectURL(url);
-      setMsg(
-        `Planilha gerada: ${items.length} linhas preenchidas (${written} células)${skipped ? `, ${skipped} células com fórmula foram preservadas` : ""}; altura aumentada em ${heightsAdjusted} linhas para o texto caber. ` +
-          "Para completar outras modalidades depois, use este arquivo como planilha-base no próximo envio.",
-      );
+      setMsg(mensagemDownload({ faculdades: items.length, celulas: written, formulasPreservadas: skipped, alturasAjustadas: heightsAdjusted }));
     } catch (e) {
       setMsg(`ERRO ao gerar a planilha — ${(e as Error).message}`);
     } finally {
@@ -222,6 +285,13 @@ export default function ColetaForm() {
   const shown = jobs.filter(
     (j) => (j.c.modality ?? "?") === activeTab && (!onlyPending || status(j).length > 0),
   );
+  // Casadas por nome ou cidade (e não só pelos códigos): nunca silenciosas, o Mark confere antes de baixar.
+  // Os de maior risco primeiro (aguardando confirmação, nome, campus, IES única); os de IES + cidade, que são a maioria, depois.
+  const RISCO: Record<MetodoCasamento, number> = { "ies-unica": 0, campus: 1, nome: 2, "ies-cidade": 3, codigo: 4 };
+  const porNomeOuCidade = jobs
+    .filter((j) => j.chosen && j.chosen === j.match.entry && j.match.method && j.match.method !== "codigo")
+    .sort((x, y) => RISCO[x.match.method!] - RISCO[y.match.method!]);
+  const aguardandoConfirmacao = porNomeOuCidade.filter((j) => j.match.status === "provavel" && !j.confirmedMatch).length;
   const cell = "px-3 py-2";
   const fileInput = "mt-1 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-brand file:px-4 file:py-2 file:text-white";
 
@@ -250,6 +320,44 @@ export default function ColetaForm() {
 
       {msg && <p className="rounded-lg bg-blue-50 px-4 py-2 text-sm text-blue-800">{msg}</p>}
 
+      {diag && <DiagnosticoPanel d={diag} />}
+
+      {resumo && (
+        <div className="rounded-2xl border border-border bg-card p-4 text-sm">
+          <h2 className="mb-2 font-bold text-brand-dark">Resumo por modalidade (o que foi gravado em cada aba)</h2>
+          <table className="w-full max-w-xl text-left">
+            <thead className="text-muted">
+              <tr>
+                <th className="py-1 pr-4">Aba</th>
+                <th className="py-1 pr-4">Faculdades</th>
+                <th className="py-1 pr-4">Células</th>
+                <th className="py-1">Situação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {resumo.map((r) => (
+                <tr key={r.modality} className="border-t border-border">
+                  <td className="py-1 pr-4 font-medium">{r.modality}</td>
+                  <td className="py-1 pr-4 tabular">{r.faculdades}</td>
+                  <td className="py-1 pr-4 tabular">{r.celulas.toLocaleString("pt-BR")}</td>
+                  <td className="py-1">
+                    {r.alerta ? (
+                      <span className="font-semibold text-red-700">
+                        Nenhuma célula gravada nesta aba. Confira os títulos das colunas F:M (linha 2) da planilha-base.
+                      </span>
+                    ) : r.faculdades === 0 ? (
+                      <span className="text-muted">sem faculdades</span>
+                    ) : (
+                      <span className="text-emerald-700">ok</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
       {jobs.length > 0 && (
         <>
           <div className="flex flex-wrap items-center gap-4">
@@ -264,8 +372,52 @@ export default function ColetaForm() {
               Baixar planilha preenchida
             </button>
           </div>
+          {porNomeOuCidade.length > 0 && (
+            <details open={aguardandoConfirmacao > 0} className="rounded-2xl border border-border bg-card p-4 text-sm">
+              <summary className="cursor-pointer font-bold text-brand-dark">
+                Casadas por nome, cidade ou campus ({porNomeOuCidade.length})
+                {aguardandoConfirmacao > 0 && <span className="ml-2 font-semibold text-amber-800">· {aguardandoConfirmacao} aguardando sua confirmação</span>}
+              </summary>
+              <p className="mt-1 text-xs text-muted">
+                Estas faculdades não foram ligadas pelos códigos de IES e de curso. Confira a linha da base escolhida antes de baixar.
+              </p>
+              <div className="scroll-shadow mt-2 max-h-80 overflow-auto">
+                <table className="w-full text-left">
+                  <thead className="sticky top-0 bg-card text-muted">
+                    <tr>
+                      <th className="py-1 pr-3">Faculdade da lista do MEC</th>
+                      <th className="py-1 pr-3">Linha da base escolhida</th>
+                      <th className="py-1">Motivo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {porNomeOuCidade.map((j) => (
+                      <tr key={j.key} className="border-t border-border align-top">
+                        <td className="py-1.5 pr-3">
+                          <div className="font-medium">{j.c.meta.iesNome}</div>
+                          <div className="text-muted">{j.c.meta.uf} · {j.c.meta.municipio} · {j.c.modality}</div>
+                        </td>
+                        <td className="py-1.5 pr-3">
+                          <div className="font-medium">{j.chosen!.iesNome}</div>
+                          <div className="text-muted">{j.chosen!.campus} · aba {j.chosen!.sheet}, linha {j.chosen!.rowIndex + (tpl?.offsets[j.chosen!.sheet] ?? 0) + 1}</div>
+                        </td>
+                        <td className="py-1.5">
+                          {MOTIVO_DO_CASAMENTO[j.match.method as Exclude<MetodoCasamento, "codigo">]}
+                          {j.match.status === "provavel" && (
+                            <div className={j.confirmedMatch ? "font-semibold text-emerald-700" : "font-semibold text-amber-800"}>
+                              {j.confirmedMatch ? "Confirmada" : "Aguardando confirmação"}
+                            </div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+          )}
           <p className="text-xs text-muted">
-            Linhas com pendência só entram na planilha se você marcar “Aprovar mesmo assim”. TX rotação nunca é preenchida.
+            Linhas com pendência só entram na planilha se você marcar “Aprovar mesmo assim”. As “prováveis” pedem um clique em “Confirmar esta linha”. TX rotação nunca é preenchida.
             Valores que você editar ficam salvos neste navegador e não são sobrescritos ao reprocessar.
           </p>
 
@@ -377,6 +529,15 @@ export default function ColetaForm() {
                             {rs.map((r) => (
                               <div key={r} className="text-amber-800">{r.startsWith("REVISAR") ? r : `REVISAR — ${r}`}</div>
                             ))}
+                            {j.match.status === "provavel" && !j.confirmedMatch && j.chosen && (
+                              <button
+                                type="button"
+                                onClick={() => update(j.key, (x) => ({ ...x, confirmedMatch: true }))}
+                                className="rounded-full bg-brand px-3 py-1 text-xs font-bold text-white"
+                              >
+                                Confirmar esta linha
+                              </button>
+                            )}
                             <label className="flex items-center gap-1 text-muted">
                               <input type="checkbox" checked={j.approved} onChange={(e) => update(j.key, (x) => ({ ...x, approved: e.target.checked }))} />
                               Aprovar mesmo assim

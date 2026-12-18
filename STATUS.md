@@ -121,8 +121,20 @@
   Quixadá (linha duplicada na base: limpar à mão), Anísio Teixeira e Norte de Minas (base com outro código de IES)
 - **Atenção para a etapa 4:** a tela precisa listar tudo que não casou por código (`method` ≠ "codigo") e pedir o clique
   dos "prováveis"; `coleta-form.tsx` ainda usa `matchToTemplate` por faculdade e só pré-seleciona `status === "auto"`
-- **Próxima tarefa:** etapa 4 do PRD (avisos na tela: diagnóstico da base, lista de casadas por nome ou cidade,
-  resumo por modalidade e mensagem corrigida; novo `src/lib/collect/avisos.ts`)
+- [x] Etapa 4 (avisos na tela), branch `feat/coleta-avisos`: `src/lib/collect/avisos.ts` (`diagnosticarBase`,
+      `celulasPrevistas`, `resumirPorModalidade`, `mensagemDownload`) e `coleta-form.tsx` (arquivo não protegido) passou a
+      usar `matchAllToTemplate`; mostra o diagnóstico da base ao carregar (linhas sem código, repetidas, abas sem título),
+      a lista "casadas por nome, cidade ou campus" (de maior risco para o menor), o botão "Confirmar esta linha" dos
+      prováveis (só entram na planilha depois do clique ou de "Aprovar mesmo assim"), o resumo por modalidade depois do
+      download (alerta quando uma aba grava 0 células) e a mensagem "N faculdades, M células preenchidas"
+- **Verificado de ponta a ponta com a lista AC e a base reais (script, sem a tela):** 149 faculdades em 149 linhas
+  diferentes (nenhuma linha recebe duas), 1.037 células previstas = gravadas, base 6.000 → 6.000 linhas e 0 células
+  alteradas fora das colunas de coleta F:M. **A tela em si não foi vista no navegador** (o navegador embutido não
+  devolveu respostas e a rota pede login): conferir com o Mark antes de publicar
+- **Atenção:** a lista "casadas por nome, cidade ou campus" tem ~135 linhas na AC (130 casam por IES + cidade, porque o
+  código do curso muda a cada edição; só 14 casam por código). Fica fechada quando nada aguarda confirmação
+- **Próxima tarefa:** etapa 5 do PRD (memória, parte A: guardar no navegador as aprovações e as trocas de
+  correspondência, com a mesma chave por edição). A parte B (banco) fica FORA: só propor o desenho e parar
 - **Limite:** só a lista AC está no computador; AC-PPIQ, AC-PcD, CAD, CAD-PPIQ e CAD-PcD ainda não foram medidas
 
 ---
