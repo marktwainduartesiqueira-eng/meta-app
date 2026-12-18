@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
-import { situacaoAluno } from "@/lib/aluno/formato";
+import { situacaoAluno } from "@/lib/aluno/cadastro";
 import { COLUNAS_ALUNO, SELO_SITUACAO, dataBR, listarConsultores, type AlunoRow } from "./dados";
 import { NovoAlunoForm, TransferirTodosForm } from "./formularios";
 

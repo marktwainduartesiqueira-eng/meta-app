@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { agruparCursos, type HistRow } from "@/lib/search";
+import { agruparCursos } from "@/lib/search";
+import { type HistRow } from "@/lib/dominio";
 import { edicoesComNota, sortearFaculdades } from "./sorteio";
-import { lerNota, lerResultado, linkWhatsApp, mensagemConsultor, pedidoConsulta, salvarResultado } from "./formato";
+import { lerNota } from "@/lib/nota";
+import { lerResultado, pedidoConsulta, salvarResultado } from "./consulta-salva";
+import { linkWhatsApp, mensagemConsultor } from "./whatsapp";
 
 const row = (course_id: number, edicao: string, nota: number | null): HistRow => ({
   course_id,
@@ -126,7 +129,8 @@ describe("cópia do resultado", () => {
   });
 });
 
-import { cadastroAluno, formatarTelefone, mensagemCodigo, normalizarWhatsapp, situacaoAluno } from "./formato";
+import { cadastroAluno, situacaoAluno } from "./cadastro";
+import { formatarTelefone, mensagemCodigo, normalizarWhatsapp } from "./whatsapp";
 
 describe("cadastro do aluno pela equipe", () => {
   it("normaliza o WhatsApp para o formato wa.me", () => {

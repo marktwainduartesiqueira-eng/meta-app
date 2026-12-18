@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getSessaoAluno } from "@/lib/aluno/sessao";
 import { consultaDoAluno, contextoAluno } from "@/lib/aluno/dados";
-import { MODALIDADE_NOME, fmtNota, lerResultado, nomeEstado } from "@/lib/aluno/formato";
+import { MODALIDADE_NOME, nomeEstado } from "@/lib/dominio";
+import { fmtNota } from "@/lib/nota";
+import { lerResultado } from "@/lib/aluno/consulta-salva";
 import { AvisoEstimativa, BotaoConsultor, LinkVoltar, ResultadoLista, botao, botaoSecundario } from "../../partes";
 import Link from "next/link";
 

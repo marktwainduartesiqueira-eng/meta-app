@@ -2,8 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Profile } from "@/lib/supabase/server";
 import { displayName } from "@/lib/names";
-import type { Situacao } from "@/lib/aluno/formato";
-import type { Consultor } from "./formularios";
+import type { Situacao } from "@/lib/aluno/cadastro";
 
 export interface AlunoRow {
   id: string;
@@ -15,6 +14,12 @@ export interface AlunoRow {
   expires_at: string | null;
   blocked_at: string | null;
   created_at: string;
+}
+
+export interface Consultor {
+  id: string;
+  nome: string;
+  temWhatsapp: boolean;
 }
 
 export const COLUNAS_ALUNO = "id,nome,whatsapp,code,consultant_id,first_access_at,expires_at,blocked_at,created_at";

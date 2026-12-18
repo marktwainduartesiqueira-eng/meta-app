@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
-import { MAX_RESULTS, runSearch, type HistRow } from "./search";
+import { MAX_RESULTS, runSearch } from "./search";
+import { type HistRow } from "@/lib/dominio";
 
 const row = (course_id: number, edicao: string, nota: number, uf = "SP"): HistRow => ({
   course_id,

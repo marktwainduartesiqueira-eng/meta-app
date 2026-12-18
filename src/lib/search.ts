@@ -1,33 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { estimateChance, referenceScore, type ChanceResult } from "./chance";
-
-/** 26 estados + Distrito Federal. */
-export const ESTADOS: [string, string][] = [
-  ["AC", "Acre"], ["AL", "Alagoas"], ["AP", "Amapá"], ["AM", "Amazonas"], ["BA", "Bahia"], ["CE", "Ceará"],
-  ["DF", "Distrito Federal"], ["ES", "Espírito Santo"], ["GO", "Goiás"], ["MA", "Maranhão"], ["MT", "Mato Grosso"],
-  ["MS", "Mato Grosso do Sul"], ["MG", "Minas Gerais"], ["PA", "Pará"], ["PB", "Paraíba"], ["PR", "Paraná"],
-  ["PE", "Pernambuco"], ["PI", "Piauí"], ["RJ", "Rio de Janeiro"], ["RN", "Rio Grande do Norte"],
-  ["RS", "Rio Grande do Sul"], ["RO", "Rondônia"], ["RR", "Roraima"], ["SC", "Santa Catarina"],
-  ["SP", "São Paulo"], ["SE", "Sergipe"], ["TO", "Tocantins"],
-];
-export const MODALIDADES = ["AC", "AC - PPIQ", "AC - PcD", "CAD", "CAD - PPIQ", "CAD - PcD"];
+import { ESTADOS, MODALIDADES, type HistRow } from "./dominio";
+import { lerNotaLivre } from "./nota";
 
 export type SearchParams = Record<string, string | undefined>;
-
-export interface HistRow {
-  course_id: number;
-  ies_codigo: string;
-  ies_nome: string;
-  campus: string | null;
-  municipio: string | null;
-  uf: string;
-  regiao: string;
-  edicao: string;
-  nota_corte: number | null;
-  nota_ultimo_aprovado: number | null;
-  vagas: number | null;
-  pos_ultimo_chamado: number | null;
-}
 
 export interface SearchItem {
   id: number;
@@ -93,8 +69,7 @@ export function agruparCursos(rows: HistRow[], nota: number | null): { editions:
 
 export async function runSearch(supabase: SupabaseClient, sp: SearchParams): Promise<SearchOutput> {
   const modalidade = MODALIDADES.includes(sp.modalidade ?? "") ? sp.modalidade! : "AC";
-  const parsed = sp.nota ? Number(sp.nota.replace(",", ".")) : null;
-  const nota = parsed !== null && Number.isFinite(parsed) ? parsed : null;
+  const nota = lerNotaLivre(sp.nota);
   const q = (sp.q ?? "").trim();
 
   let query = supabase

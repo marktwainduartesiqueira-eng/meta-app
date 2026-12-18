@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ESTADOS, MODALIDADES } from "@/lib/search";
-import { MODALIDADE_NOME, fmtNota, lerNota, nomeEstado } from "@/lib/aluno/formato";
+import { ESTADOS, MODALIDADES } from "@/lib/dominio";
+import { MODALIDADE_NOME, nomeEstado } from "@/lib/dominio";
+import { fmtNota, lerNota } from "@/lib/nota";
 import { consultar, type EstadoConsulta } from "./actions";
 
 const campo =

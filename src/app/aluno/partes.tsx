@@ -2,7 +2,7 @@ import Link from "next/link";
 import { referenceScore, type Chance } from "@/lib/chance";
 import type { SearchItem } from "@/lib/search";
 import { edicoesComNota } from "@/lib/aluno/sorteio";
-import { linkWhatsApp, mensagemConsultor } from "@/lib/aluno/formato";
+import { linkWhatsApp, mensagemConsultor } from "@/lib/aluno/whatsapp";
 import type { ContextoAluno } from "@/lib/aluno/dados";
 import MiniChart from "@/app/(app)/pesquisa/mini-chart";
 

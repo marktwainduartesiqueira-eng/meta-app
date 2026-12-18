@@ -6,7 +6,7 @@ import { agruparCursos } from "@/lib/search";
 import { getSessaoAluno } from "@/lib/aluno/sessao";
 import { cursosVistos, historicoDoEstado } from "@/lib/aluno/dados";
 import { sortearFaculdades } from "@/lib/aluno/sorteio";
-import { pedidoConsulta, salvarResultado } from "@/lib/aluno/formato";
+import { pedidoConsulta, salvarResultado } from "@/lib/aluno/consulta-salva";
 
 export interface EstadoConsulta {
   erro?: string;

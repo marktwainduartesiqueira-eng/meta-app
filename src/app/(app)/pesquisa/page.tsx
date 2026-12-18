@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { referenceScore, type Chance } from "@/lib/chance";
-import { MODALIDADES, runSearch } from "@/lib/search";
+import { MODALIDADES } from "@/lib/dominio";
+import { runSearch } from "@/lib/search";
 import EstadosSelect from "./estados-select";
 import MiniChart from "./mini-chart";
 

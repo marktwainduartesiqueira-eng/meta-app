@@ -13,12 +13,7 @@ import {
   trocarCodigo,
   type Resultado,
 } from "./actions";
-
-export interface Consultor {
-  id: string;
-  nome: string;
-  temWhatsapp: boolean;
-}
+import type { Consultor } from "./dados";
 
 export const campo =
   "mt-1 min-h-11 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";

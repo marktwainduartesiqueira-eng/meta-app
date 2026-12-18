@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
-import { cadastroAluno } from "@/lib/aluno/formato";
+import { cadastroAluno } from "@/lib/aluno/cadastro";
 
 /*
  * Ações da aba Alunos. Rodam com a sessão de quem está logado (cliente com RLS):

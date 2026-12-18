@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { HistRow } from "@/lib/search";
-import type { ResultadoSalvo } from "./formato";
+import type { HistRow } from "@/lib/dominio";
+import type { ResultadoSalvo } from "./consulta-salva";
 
 /*
  * Leituras da área do aluno. Todas recebem o id do aluno vindo da SESSÃO (getSessaoAluno),

@@ -6,7 +6,8 @@ import { Relatorio } from "@/lib/pdf/relatorio";
 import { mensagemMotivacional } from "@/lib/pdf/mensagens";
 import { getSessaoAluno } from "@/lib/aluno/sessao";
 import { consultaDoAluno } from "@/lib/aluno/dados";
-import { lerResultado, nomeEstado } from "@/lib/aluno/formato";
+import { lerResultado } from "@/lib/aluno/consulta-salva";
+import { nomeEstado } from "@/lib/dominio";
 
 export const runtime = "nodejs";
 

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
-import { whatsappConsultor } from "@/lib/aluno/formato";
+import { whatsappConsultor } from "@/lib/aluno/whatsapp";
 
 /**
  * Salva o WhatsApp do próprio usuário (destino do botão "Falar com meu consultor" dos alunos).

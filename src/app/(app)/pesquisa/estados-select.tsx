@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
-import { ESTADOS, MAX_POR_ESTADO, MAX_RESULTS, parseUfQuotas } from "@/lib/search";
+import { ESTADOS } from "@/lib/dominio";
+import { MAX_POR_ESTADO, MAX_RESULTS, parseUfQuotas } from "@/lib/search";
 
 /** Seleção de estados com a quantidade de faculdades de cada um. Envia `uf=SP:5,RN:1` num campo oculto. */
 export default function EstadosSelect({ initial }: { initial: string }) {

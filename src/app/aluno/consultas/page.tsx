@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getSessaoAluno } from "@/lib/aluno/sessao";
 import { consultasDoAluno } from "@/lib/aluno/dados";
-import { MODALIDADE_NOME, fmtNota, nomeEstado } from "@/lib/aluno/formato";
+import { MODALIDADE_NOME, nomeEstado } from "@/lib/dominio";
+import { fmtNota } from "@/lib/nota";
 import { LinkVoltar } from "../partes";
 
 export const metadata: Metadata = { title: "Minhas consultas" };

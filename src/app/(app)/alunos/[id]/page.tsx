@@ -2,16 +2,11 @@ import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
-import {
-  MODALIDADE_NOME,
-  fmtNota,
-  formatarTelefone,
-  linkWhatsApp,
-  mensagemCodigo,
-  nomeEstado,
-  situacaoAluno,
-  type ResultadoSalvo,
-} from "@/lib/aluno/formato";
+import { MODALIDADE_NOME, nomeEstado } from "@/lib/dominio";
+import { fmtNota } from "@/lib/nota";
+import { formatarTelefone, linkWhatsApp, mensagemCodigo } from "@/lib/aluno/whatsapp";
+import { situacaoAluno } from "@/lib/aluno/cadastro";
+import { type ResultadoSalvo } from "@/lib/aluno/consulta-salva";
 import { COLUNAS_ALUNO, SELO_SITUACAO, dataBR, listarConsultores, type AlunoRow } from "../dados";
 import { AcoesAluno } from "../formularios";
 
