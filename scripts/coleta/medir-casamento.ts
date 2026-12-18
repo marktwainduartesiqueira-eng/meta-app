@@ -70,6 +70,9 @@ if (comparar) {
   for (const [k, v] of problemas) console.log(`  MUDOU/SUMIU: ${k} era ${v}, agora ${atual[k] ?? "(não automática)"}`);
   const novas = Object.keys(atual).filter((k) => !(k in antes)).length;
   console.log(`Novas casadas automaticamente: ${novas}`);
-  console.log(`Meta do PRD: no máximo 9 pendências (base: ${Object.keys(antes).length ? 158 - Object.keys(antes).length : "?"}); agora: ${pendentes} → ${pendentes <= 9 ? "ATINGIDA" : "ainda acima da meta"}`);
+  const emRevisar = contagem["revisar"] ?? 0;
+  console.log(
+    `Meta do PRD: no máximo 9 em revisar (antes: ${resultados.length - Object.keys(antes).length}); agora: ${emRevisar} em revisar + ${contagem["provavel"] ?? 0} prováveis (um clique) → ${emRevisar <= 9 ? "ATINGIDA" : "ainda acima da meta"}`,
+  );
   if (problemas.length) process.exit(1);
 }

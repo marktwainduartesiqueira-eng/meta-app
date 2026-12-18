@@ -69,3 +69,42 @@ describe("dicaDeCampus (lista do MEC)", () => {
     expect(dicaDeCampus("FACULDADE SEM HIFEN")).toBe("");
   });
 });
+
+import { palavrasDeLugar, pontuacaoCampus, similaridadeNomes } from "./texto";
+
+describe("similaridadeNomes", () => {
+  it("nomes iguais valem 1, mesmo com caixa, acento e palavras pequenas diferentes", () => {
+    expect(similaridadeNomes("FACULDADE ÔMEGA DE FREITAS", "Faculdade Omega Freitas")).toBe(1);
+  });
+  it("aceita sigla e “Novo nome” na base", () => {
+    expect(similaridadeNomes("CENTRO UNIVERSITÁRIO DE MINEIROS", "Centro Universitário de Mineiros - UNIFIMES (4396)")).toBe(1);
+    expect(
+      similaridadeNomes(
+        "AFYA FACULDADE DE CIÊNCIAS MÉDICAS DE GARANHUNS",
+        "FACULDADE DE MEDICINA DE GARANHUNS // Novo nome: Afya Faculdade de Ciências Médicas de Garanhuns - AFYA GARANHUNS",
+      ),
+    ).toBeGreaterThanOrEqual(0.9);
+  });
+  it("faculdades diferentes ficam bem abaixo", () => {
+    expect(similaridadeNomes("FACULDADE ALFA DE SAÚDE", "FACULDADE BETA DO NORTE")).toBeLessThan(0.5);
+    expect(similaridadeNomes("UNIVERSIDADE ZETA", "")).toBe(0);
+  });
+});
+
+describe("pontuacaoCampus — desempate pelo nome do campus", () => {
+  const args = (dica: string, campus: string) => pontuacaoCampus(dica, campus, "UNIVERSIDADE ESTÁCIO DE SÁ", "RIO DE JANEIRO");
+  it("o campus certo pontua e o outro não", () => {
+    expect(args("CITTÁ", "Campus Cittá - Rio de Janeiro/RJ (1108141)")).toBe(1);
+    expect(args("CITTÁ", "Campus Vista Carioca - rio de Janeiro/RJ (1129356)")).toBe(0);
+  });
+  it("palavras do nome da IES e da cidade não contam como dica", () => {
+    expect(pontuacaoCampus("UNIVERSIDADE CEUMA - UNICEUMA - CAMPUS RENASCENÇA", "Campus Renascença - São Luíz/MA", "UNIVERSIDADE CEUMA", "SÃO LUÍS")).toBe(0.5);
+  });
+  it("sem dica útil devolve null (campus não desempata)", () => {
+    expect(args("UNIDADE SEDE", "Campus Aracaju - Centro")).toBeNull();
+    expect(args("", "Campus Qualquer")).toBeNull();
+  });
+  it("palavrasDeLugar unifica Z/S e tira o estado colado", () => {
+    expect(palavrasDeLugar("CAMPUS TURU (SEDE): São Luíz-MA | CEP 65056470")).toEqual(["TURU", "SAO", "LUIS", "MA"]);
+  });
+});

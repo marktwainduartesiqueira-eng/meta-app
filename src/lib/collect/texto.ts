@@ -69,3 +69,57 @@ export function dicaDeCampus(campusMec: string): string {
   const i = campusMec.indexOf(" - ");
   return i < 0 ? "" : limparCampus(campusMec.slice(i + 3));
 }
+
+// --- Casamento por nome e desempate por campus (PRD seções 4.2 e 4.3) ---
+
+/** Palavras do campus (ou de qualquer texto de lugar) com Z/S unificados, para comparar grafias. */
+export function palavrasDeLugar(s: string): string[] {
+  return palavrasUteis(limparCampus(s)).map((p) => p.replace(/Z/g, "S"));
+}
+
+/** Variações de um nome de IES: a base escreve "Nome // Novo nome: Outro - SIGLA"; a lista do MEC, "Nome - CIDADE". */
+function variacoesDeNome(s: string): string[][] {
+  const partes = s
+    .replace(/\bnovo nome\s*:/gi, "//")
+    .replace(/\([^)]*\)/g, " ") // (códigos) e (siglas) entre parênteses
+    .split(/\/\/|\s-\s|\s\/\s/)
+    .map((p) => palavrasUteis(p))
+    .filter((p) => p.length > 0);
+  const todas = palavrasUteis(s.replace(/\([^)]*\)/g, " "));
+  return todas.length ? [todas, ...partes] : partes;
+}
+
+/**
+ * Parecença entre dois nomes de IES, de 0 a 1 (coeficiente de Dice sobre as palavras úteis), pegando
+ * a melhor combinação entre as variações de cada lado ("Nome - SIGLA", "// Novo nome: ...").
+ */
+export function similaridadeNomes(a: string, b: string): number {
+  let melhor = 0;
+  for (const x of variacoesDeNome(a)) {
+    const conj = new Set(x);
+    for (const y of variacoesDeNome(b)) {
+      const outro = new Set(y);
+      let inter = 0;
+      conj.forEach((p) => outro.has(p) && inter++);
+      melhor = Math.max(melhor, (2 * inter) / (conj.size + outro.size));
+    }
+  }
+  return melhor;
+}
+
+/** Palavras da dica de campus que ajudam a distinguir campi (sem repetir o nome da IES nem a cidade). */
+export function palavrasDistintivas(dica: string, iesNomeMec: string, cidadeMec: string): string[] {
+  const ignorar = new Set([...palavrasDeLugar(iesNomeMec), ...palavrasDeLugar(cidadeMec)]);
+  return palavrasDeLugar(dica).filter((p) => !ignorar.has(p));
+}
+
+/**
+ * O quanto o campus da base combina com a dica de campus da lista do MEC (0 a 1), ou null se a lista não deu
+ * dica útil. Palavras que só repetem o nome da IES ou a cidade não ajudam a distinguir campi e são ignoradas.
+ */
+export function pontuacaoCampus(dica: string, campusBase: string, iesNomeMec: string, cidadeMec: string): number | null {
+  const alvo = palavrasDistintivas(dica, iesNomeMec, cidadeMec);
+  if (alvo.length === 0) return null;
+  const base = new Set(palavrasDeLugar(campusBase));
+  return alvo.filter((p) => base.has(p)).length / alvo.length;
+}

@@ -217,3 +217,40 @@ describe("Cidade no nome da IES da base: só como último recurso (ajuste aprova
     expect(m.entry).toBeNull();
   });
 });
+
+describe("Nível “provável” pelo campus (IES renomeada, outro código)", () => {
+  const base = indexTemplate([
+    abaBase("AC", [
+      linha("RJ", "FACULDADE DE MEDICINA OESTE - FMO (475)", "Campus Barão do Rio Branco - Petrópolis/RJ (657924)"),
+      linha("RJ", "FACULDADE DE MEDICINA OESTE - FMO (475)", "Campus Sede - Petrópolis/RJ (657925)"),
+      // Duas IES diferentes com o mesmo campus na mesma cidade: ambíguo.
+      linha("MG", "FACULDADE UM (601)", "Campus Vale do Sol - Pouso Alto/MG (700)"),
+      linha("MG", "FACULDADE DOIS (602)", "Campus Vale do Sol - Pouso Alto/MG (701)"),
+    ]),
+  ]);
+  const novo = (campus: string, uf = "RJ", municipio = "PETRÓPOLIS", nome = "CENTRO UNIVERSITÁRIO NOVO NOME") =>
+    faculdade({ uf, municipio, iesNome: nome, iesCodigo: "1080", cursoCodigo: "999", campus: `${nome} - ${campus}` });
+
+  it("mesmo campus e cidade, IES com outro código: provável (nunca automático), marcado como casado por campus", () => {
+    const m = matchToTemplate(novo("CAMPUS BARÃO DO RIO BRANCO - PETRÓPOLIS/RJ"), base);
+    expect(status(m)).toBe("provavel");
+    expect(m.entry?.campus).toContain("Barão do Rio Branco");
+    expect(extra(m).method).toBe("campus");
+  });
+
+  it("campus genérico (“Campus Sede”) não basta", () => {
+    const m = matchToTemplate(novo("CAMPUS SEDE"), base);
+    expect(status(m)).toBe("revisar");
+  });
+
+  it("estado diferente nunca casa pelo campus", () => {
+    const m = matchToTemplate(novo("CAMPUS BARÃO DO RIO BRANCO - PETRÓPOLIS/RJ", "SP"), base);
+    expect(status(m)).toBe("revisar");
+    expect(m.entry).toBeNull();
+  });
+
+  it("duas IES diferentes com o mesmo campus na cidade: revisar", () => {
+    const m = matchToTemplate(novo("CAMPUS VALE DO SOL - POUSO ALTO/MG", "MG", "POUSO ALTO"), base);
+    expect(status(m)).toBe("revisar");
+  });
+});

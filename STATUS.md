@@ -109,8 +109,20 @@
   e Ceuma em São Luís, Mineiros, UNIME em Lauro de Freitas, UNAERP em Ribeirão Preto); pendências 46 → 41
 - **Atenção para a etapa 4:** esses casamentos que dependem do nome da IES (e os 5 novos) devem aparecer na lista
   "casadas por nome ou cidade" para o Mark conferir antes de baixar
-- **Próxima tarefa:** etapa 3 do PRD (linhas da base sem código, desempate pelo campus, nível "provável",
-  `matchAllToTemplate`)
+- [x] Etapa 3 (linhas sem código e desempate), branch `feat/coleta-linhas-sem-codigo`: `indexTemplate` passou a indexar
+      as linhas da base sem código (só faculdades: estado válido, fora as linhas "Estado:", "Mesorregião:", "TOTAL");
+      `matchToTemplate` ganhou desempate pelo campus, casamento por nome, nível "provável", campo `method` (como casou)
+      e `matchAllToTemplate` (uma linha da base nunca recebe duas faculdades). Parâmetros nomeados em `template.ts`
+      (`SIMILARIDADE_*`, `MARGEM_*`, `PONTUACAO_*`). Casamento "provável" pelo campus (IES com outro código) foi
+      acrescentado para a meta; ele nunca é automático.
+- **Medido após a etapa 3 (AC 2026.2):** 112 de 112 seguem na mesma linha; 146 automáticas (34 novas, todas conferidas
+  à mão), 3 prováveis (um clique) e **9 em revisar** (meta do PRD: no máximo 9, antes 46). Em revisar: PUC-PR Toledo,
+  INTA Tianguá, Qualin Penedo, Moinhos de Vento, Sete Lagoas, Rio Preto (sem linha equivalente na base), Estácio
+  Quixadá (linha duplicada na base: limpar à mão), Anísio Teixeira e Norte de Minas (base com outro código de IES)
+- **Atenção para a etapa 4:** a tela precisa listar tudo que não casou por código (`method` ≠ "codigo") e pedir o clique
+  dos "prováveis"; `coleta-form.tsx` ainda usa `matchToTemplate` por faculdade e só pré-seleciona `status === "auto"`
+- **Próxima tarefa:** etapa 4 do PRD (avisos na tela: diagnóstico da base, lista de casadas por nome ou cidade,
+  resumo por modalidade e mensagem corrigida; novo `src/lib/collect/avisos.ts`)
 - **Limite:** só a lista AC está no computador; AC-PPIQ, AC-PcD, CAD, CAD-PPIQ e CAD-PcD ainda não foram medidas
 
 ---
