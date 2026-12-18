@@ -133,8 +133,15 @@
   devolveu respostas e a rota pede login): conferir com o Mark antes de publicar
 - **Atenção:** a lista "casadas por nome, cidade ou campus" tem ~135 linhas na AC (130 casam por IES + cidade, porque o
   código do curso muda a cada edição; só 14 casam por código). Fica fechada quando nada aguarda confirmação
-- **Próxima tarefa:** etapa 5 do PRD (memória, parte A: guardar no navegador as aprovações e as trocas de
-  correspondência, com a mesma chave por edição). A parte B (banco) fica FORA: só propor o desenho e parar
+- [x] Etapa 5 (memória, parte A), branch `feat/coleta-memoria`: `src/lib/collect/memoria.ts` (com testes) grava e lê no
+      navegador, com a mesma chave por edição dos valores à mão (`metta-coleta-manual:<edição>`), também as aprovações
+      ("Aprovar mesmo assim") e as linhas confirmadas ou trocadas; formato antigo continua valendo e JSON quebrado é
+      ignorado; `coleta-form.tsx` usa essas funções e restaura a aprovação ao reprocessar
+- **Não implementado de propósito (parte B, exige nova autorização do Mark):** guardar no banco qual faculdade foi ligada
+  a qual linha, para a próxima edição já vir preenchida. Precisaria de tabela nova, RLS, migração e mudança em
+  `src/lib/supabase/**` (protegido). Desenho proposto a seguir, sem nada aplicado
+- **Próxima tarefa:** etapa 6 do PRD (fechamento: build, STATUS, resumo do resultado medido e pedido de revisão ao Mark,
+  sem publicar) e o desenho da parte B para o Mark decidir
 - **Limite:** só a lista AC está no computador; AC-PPIQ, AC-PcD, CAD, CAD-PPIQ e CAD-PcD ainda não foram medidas
 
 ---

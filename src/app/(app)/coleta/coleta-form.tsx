@@ -7,6 +7,7 @@ import { buildCollections } from "@/lib/collect/pipeline";
 import { indexTemplate, matchAllToTemplate, type MatchResult, type MetodoCasamento, type TemplateEntry, type TemplateIndex } from "@/lib/collect/template";
 import { fillTemplate, type FillItem } from "@/lib/collect/fill-template";
 import { MODALITY_ORDER, type SheetCollection } from "@/lib/collect/types";
+import { chaveDaMemoria, lerMemoria, montarMemoria, type Salvo } from "@/lib/collect/memoria";
 import {
   celulasPrevistas,
   diagnosticarBase,
@@ -40,13 +41,8 @@ interface Job {
   approved: boolean;
 }
 
-interface Saved {
-  values: Partial<Record<NumKey, number | null>>;
-  entryKey?: string;
-}
 
 const entryKey = (e: TemplateEntry) => `${e.sheet}#${e.rowIndex}`;
-const storageKey = (ed: string) => `metta-coleta-manual:${ed}`;
 
 function sheetRows(ws: XLSX.WorkSheet): { rows: Rows; offset: number } {
   const offset = ws["!ref"] ? XLSX.utils.decode_range(ws["!ref"]).s.r : 0;
@@ -115,26 +111,28 @@ export default function ColetaForm() {
   const [diag, setDiag] = useState<DiagnosticoBase | null>(null);
   const [resumo, setResumo] = useState<ResumoModalidade[] | null>(null);
 
-  function loadSaved(): Record<string, Saved> {
+  // Memória no navegador, por edição (mesma chave dos valores à mão): valores digitados, linha confirmada ou
+  // trocada e "Aprovar mesmo assim" não se perdem ao sair da tela. Parte B (banco) não está implementada.
+  function loadSaved(): Record<string, Salvo> {
     try {
-      return JSON.parse(localStorage.getItem(storageKey(edition)) ?? "{}");
+      return lerMemoria(localStorage.getItem(chaveDaMemoria(edition)));
     } catch {
       return {};
     }
   }
   function persist(next: Job[]) {
-    const out: Record<string, Saved> = {};
-    for (const j of next) {
-      if (j.manual.length === 0 && !j.confirmedMatch) continue;
-      out[j.key] = {
-        values: Object.fromEntries(j.manual.map((k) => [k, j.values[k]])),
-        entryKey: j.confirmedMatch && j.chosen ? entryKey(j.chosen) : undefined,
-      };
-    }
+    const out = montarMemoria(
+      next.map((j) => ({
+        key: j.key,
+        valoresManuais: Object.fromEntries(j.manual.map((k) => [k, j.values[k]])),
+        linhaConfirmada: j.confirmedMatch && j.chosen ? entryKey(j.chosen) : null,
+        aprovada: j.approved,
+      })),
+    );
     try {
-      localStorage.setItem(storageKey(edition), JSON.stringify(out));
+      localStorage.setItem(chaveDaMemoria(edition), JSON.stringify(out));
     } catch {
-      /* armazenamento indisponível: correções valem só nesta sessão */
+      /* armazenamento indisponível: as decisões valem só nesta sessão */
     }
   }
 
@@ -208,7 +206,7 @@ export default function ColetaForm() {
           values,
           manual,
           divergent,
-          approved: false,
+          approved: !!sv?.approved,
         };
       });
       built.sort((a, b) => (a.c.meta.uf + a.c.meta.iesNome).localeCompare(b.c.meta.uf + b.c.meta.iesNome));
@@ -418,7 +416,7 @@ export default function ColetaForm() {
           )}
           <p className="text-xs text-muted">
             Linhas com pendência só entram na planilha se você marcar “Aprovar mesmo assim”. As “prováveis” pedem um clique em “Confirmar esta linha”. TX rotação nunca é preenchida.
-            Valores que você editar ficam salvos neste navegador e não são sobrescritos ao reprocessar.
+            Valores que você editar, linhas confirmadas ou trocadas e aprovações ficam salvos neste navegador (por edição) e não se perdem ao sair da tela nem ao reprocessar.
           </p>
 
           <div className="flex flex-wrap gap-2">
