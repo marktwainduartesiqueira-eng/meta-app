@@ -85,6 +85,23 @@
 - **Fora do escopo, sugerido:** atualizar o Next.js (16.4.3 tem falhas moderadas; corrigidas a partir da 16.4.5) e
   revogar `TRUNCATE`/`TRIGGER` do papel anônimo nas tabelas antigas.
 
+### Sessão de 18/12/2026 — Casamento de faculdades na coleta (PRD "Casamento de faculdades na coleta")
+
+- **Arquivo protegido — autorizado pelo Mark em 18/12/2026 (no PRD):** `src/lib/collect/**`. Nenhum outro arquivo
+  protegido (`chance.ts`, `import/**`, `pdf/**`, `supabase/**`) pode ser alterado nesta entrega. A parte B da memória
+  (banco) está **fora**: só propor o desenho e parar.
+- **Objetivo:** das 46 pendências da lista AC 2026.2 (112 de 158 casam hoje), no máximo 9 continuam em revisar, sem
+  mudar nenhuma das 112 já casadas e sem criar, mover ou apagar linhas da base.
+- [x] Etapa 1 (testes primeiro), branch `feat/coleta-casamento`: `src/lib/collect/test-fixtures.ts` (base e
+      faculdades inventadas), `casamento.test.ts` e `avisos.test.ts`. **17 testes novos falham de propósito**
+      (cada um pela causa certa); os de regressão e de segurança passam. Script
+      `scripts/coleta/medir-casamento.ts` (só lê) com `--salvar` e `--comparar`; linha de base das 112 casadas em
+      `Tabelas/baseline-casamento-AC-26.2.json` (fora do git)
+- **Medido antes de mudar (AC 2026.2):** 158 registros, 112 automáticos, 46 pendentes (40 "faculdade não
+  correspondida" + 6 "várias linhas com a mesma IES e município")
+- **Próxima tarefa:** etapa 2 do PRD (normalização de texto, cidade só no campus, comparação tolerante)
+- **Limite:** só a lista AC está no computador; AC-PPIQ, AC-PcD, CAD, CAD-PPIQ e CAD-PcD ainda não foram medidas
+
 ---
 
 ## Em andamento
