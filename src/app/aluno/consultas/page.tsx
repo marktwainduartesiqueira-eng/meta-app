@@ -5,11 +5,9 @@ import { consultasDoAluno } from "@/lib/aluno/dados";
 import { MODALIDADE_NOME, nomeEstado } from "@/lib/dominio";
 import { fmtNota } from "@/lib/nota";
 import { LinkVoltar } from "../partes";
+import { dataHoraBR } from "@/lib/datas";
 
 export const metadata: Metadata = { title: "Minhas consultas" };
-
-const quando = (iso: string) =>
-  new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
 
 /** Consultas anteriores do aluno, com data e filtros; cada uma abre o resultado e o PDF. */
 export default async function MinhasConsultas() {
@@ -30,7 +28,7 @@ export default async function MinhasConsultas() {
                 href={`/aluno/consultas/${c.id}`}
                 className="block rounded-2xl border border-border bg-white p-4 transition hover:border-brand"
               >
-                <p className="text-xs font-semibold text-muted tabular">{quando(c.createdAt)}</p>
+                <p className="text-xs font-semibold text-muted tabular">{dataHoraBR(c.createdAt)}</p>
                 <p className="mt-1 font-bold text-brand-dark">
                   {nomeEstado(c.uf)} · {MODALIDADE_NOME[c.modalidade] ?? c.modalidade}
                 </p>

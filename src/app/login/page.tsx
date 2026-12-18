@@ -5,6 +5,7 @@ import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import AlunoForm from "./aluno-form";
+import { campoSimples } from "@/lib/ui";
 
 export default function LoginPage() {
   // useSearchParams exige Suspense para a página poder ser pré-renderizada.
@@ -78,8 +79,7 @@ function Login() {
     setLoading(false);
   }
 
-  const input =
-    "w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
+  const input = campoSimples;
 
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-brand-dark px-4 py-6">

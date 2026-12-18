@@ -1,19 +1,11 @@
 import Link from "next/link";
-import { referenceScore, type Chance } from "@/lib/chance";
+import { referenceScore } from "@/lib/chance";
 import type { SearchItem } from "@/lib/search";
 import { edicoesComNota } from "@/lib/aluno/sorteio";
 import { linkWhatsApp, mensagemConsultor } from "@/lib/aluno/whatsapp";
 import type { ContextoAluno } from "@/lib/aluno/dados";
 import MiniChart from "@/app/(app)/pesquisa/mini-chart";
-
-/** Mesmas cores do selo de chance da pesquisa da equipe. */
-const SELO: Record<Chance, string> = {
-  Alta: "bg-emerald-100 text-emerald-800",
-  Média: "bg-amber-100 text-amber-800",
-  Baixa: "bg-orange-100 text-orange-800",
-  Improvável: "bg-red-100 text-red-800",
-  "Sem histórico": "bg-slate-100 text-slate-600",
-};
+import { seloChance } from "@/lib/ui";
 
 export const botao =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition";
@@ -85,7 +77,7 @@ export function ResultadoLista({ items, editions, nota }: { items: SearchItem[];
                   {it.info.uf}
                 </p>
               </div>
-              <span className={`pop rounded-full px-3 py-1 text-sm font-bold ${SELO[it.res.chance]}`}>Chance {it.res.chance}</span>
+              <span className={`pop rounded-full px-3 py-1 text-sm font-bold ${seloChance[it.res.chance]}`}>Chance {it.res.chance}</span>
             </div>
             <p className="mt-1 text-xs text-muted">
               Estimativa baseada em {n} {n === 1 ? "edição" : "edições"}

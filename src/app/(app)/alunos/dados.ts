@@ -35,8 +35,6 @@ export async function listarConsultores(supabase: SupabaseClient, me: Profile): 
   }));
 }
 
-export const dataBR = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
-
 export const SELO_SITUACAO: Record<Situacao, string> = {
   "Ainda não acessou": "bg-slate-100 text-slate-700",
   Ativo: "bg-emerald-100 text-emerald-800",

@@ -4,11 +4,9 @@ import { getSessaoAluno } from "@/lib/aluno/sessao";
 import { contextoAluno } from "@/lib/aluno/dados";
 import ConsultaForm from "./consulta-form";
 import { AvisoEstimativa, BotaoConsultor, Explicacoes, botao, botaoSecundario } from "./partes";
+import { dataLongaBR } from "@/lib/datas";
 
 export const metadata: Metadata = { title: "Área do aluno" };
-
-const dataBR = (iso: string) =>
-  new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "long", year: "numeric" });
 
 /** Tela do aluno: saudação, validade, consulta do dia e contato do consultor. */
 export default async function AlunoPage() {
@@ -21,7 +19,7 @@ export default async function AlunoPage() {
       <section className="rise">
         <h1 className="t-headline text-brand-dark">Olá, {primeiroNome}!</h1>
         <p className="mt-1 text-muted">
-          Seu acesso vale até <strong className="text-foreground">{dataBR(sessao.expiresAt)}</strong>.
+          Seu acesso vale até <strong className="text-foreground">{dataLongaBR(sessao.expiresAt)}</strong>.
         </p>
       </section>
 

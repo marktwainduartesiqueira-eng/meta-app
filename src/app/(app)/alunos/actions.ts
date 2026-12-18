@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
 import { cadastroAluno } from "@/lib/aluno/cadastro";
+import { dataBR } from "@/lib/datas";
 
 /*
  * Ações da aba Alunos. Rodam com a sessão de quem está logado (cliente com RLS):
@@ -82,7 +83,7 @@ export async function renovarAluno(alunoId: string): Promise<Resultado> {
   const { data, error } = await ctx.supabase.rpc("renovar_aluno", { p_student_id: alunoId });
   if (error) return { erro: error.message.includes("ainda não acessou") ? "O aluno ainda não acessou: o prazo só começa no primeiro acesso." : "Não foi possível renovar." };
   atualizar(alunoId);
-  const ate = new Date(data as string).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  const ate = dataBR(data as string);
   return { ok: `Acesso renovado até ${ate}.` };
 }
 

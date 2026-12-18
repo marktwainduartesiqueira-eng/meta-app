@@ -16,6 +16,7 @@ import {
   type DiagnosticoBase,
   type ResumoModalidade,
 } from "@/lib/collect/avisos";
+import { campoFiltroComRotulo } from "@/lib/ui";
 
 type NumKey = "inscritos" | "preSelecionados" | "postergados" | "desistentes" | "reprovados" | "posicaoUltimoChamado" | "notaUltimoAprovado";
 const NUM_FIELDS: { key: NumKey; label: string }[] = [
@@ -308,7 +309,7 @@ export default function ColetaForm() {
         <div className="flex flex-col justify-between gap-3">
           <label className="text-sm font-semibold">
             Edição
-            <input value={edition} onChange={(e) => setEdition(e.target.value)} placeholder="ex.: 2026.2" className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base" />
+            <input value={edition} onChange={(e) => setEdition(e.target.value)} placeholder="ex.: 2026.2" className={campoFiltroComRotulo} />
           </label>
           <button onClick={process} disabled={busy || !tplFile || rawFiles.length === 0 || !edition.trim()} className="rounded-full bg-brand px-6 py-2.5 text-sm font-bold text-white disabled:opacity-50">
             {busy ? "Processando…" : "Processar"}

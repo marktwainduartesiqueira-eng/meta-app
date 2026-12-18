@@ -4,6 +4,7 @@ import { useState } from "react";
 import * as XLSX from "xlsx";
 import { createClient } from "@/lib/supabase/client";
 import { parseCompiladoSheet, type CompiladoRecord } from "@/lib/import/compilado";
+import { campoFiltroComRotulo } from "@/lib/ui";
 
 function guessEdition(filename: string): string {
   const m = filename.match(/(\d{2,4})\.([12])/);
@@ -192,7 +193,7 @@ export default function ImportForm() {
               value={edition}
               onChange={(e) => setEdition(e.target.value)}
               placeholder="2026.1"
-              className="mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base"
+              className={campoFiltroComRotulo}
             />
           </label>
           <button

@@ -1,5 +1,6 @@
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
 import UserActions from "./user-actions";
+import { dataBR } from "@/lib/datas";
 
 interface Row {
   id: string;
@@ -25,7 +26,6 @@ export default async function UsuariosPage() {
   const aguardando = rows.filter((r) => !r.ativo);
   const ativos = rows.filter((r) => r.ativo);
 
-  const fmt = (d: string) => new Date(d).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 
   const Table = ({ list, pendente }: { list: Row[]; pendente: boolean }) => (
     <div className="scroll-shadow overflow-x-auto rounded-2xl border border-border bg-card">
@@ -46,7 +46,7 @@ export default async function UsuariosPage() {
                 {u.apelido && <div className="text-xs text-muted">“{u.apelido}”</div>}
               </td>
               <td className="px-4 py-3">{u.email}</td>
-              <td className="px-4 py-3 whitespace-nowrap">{fmt(u.created_at)}</td>
+              <td className="px-4 py-3 whitespace-nowrap">{dataBR(u.created_at)}</td>
               <td className="px-4 py-3">
                 {u.id === me.id ? <span className="text-xs text-muted">Você</span> : <UserActions id={u.id} ativo={u.ativo} papel={u.papel} pendente={pendente} />}
               </td>

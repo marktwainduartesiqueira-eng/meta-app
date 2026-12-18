@@ -16,6 +16,7 @@ import {
 import { createClient, getCurrentProfile } from "@/lib/supabase/server";
 import { displayName } from "@/lib/names";
 import ArcoGraduado from "./arco-graduado";
+import { diaDoMesAgora, horaAgora } from "@/lib/datas";
 
 const PHRASES = [
   "Cada nota conta uma história. Vamos ajudar mais um aluno a conquistar a bolsa?",
@@ -27,7 +28,7 @@ const PHRASES = [
 ];
 
 function greeting() {
-  const h = Number(new Intl.DateTimeFormat("pt-BR", { hour: "numeric", hour12: false, timeZone: "America/Sao_Paulo" }).format(new Date()));
+  const h = horaAgora();
   return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite";
 }
 
@@ -40,7 +41,7 @@ export default async function Home() {
     supabase.from("cutoff_records").select("id", { count: "exact", head: true }),
   ]);
   const isAdmin = profile?.papel === "admin";
-  const day = Number(new Intl.DateTimeFormat("en-CA", { day: "numeric", timeZone: "America/Sao_Paulo" }).format(new Date()));
+  const day = diaDoMesAgora();
   const phrase = PHRASES[day % PHRASES.length];
   const editions = (eds.data ?? []).map((e) => e.codigo as string);
 

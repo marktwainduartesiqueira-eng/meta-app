@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { salvarWhatsapp } from "./actions";
+import { campoComRotulo } from "@/lib/ui";
 
 export default function PerfilForm({ id, nome, apelido, email, preview, whatsapp }: { id: string; nome: string; apelido: string; email: string; preview: string; whatsapp: string }) {
   const router = useRouter();
@@ -34,7 +35,7 @@ export default function PerfilForm({ id, nome, apelido, email, preview, whatsapp
     router.refresh();
   }
 
-  const input = "mt-1 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
+  const input = campoComRotulo;
   return (
     <form onSubmit={save} className="rise space-y-4 rounded-2xl border border-border bg-card p-6">
       <label className="block text-sm font-semibold">

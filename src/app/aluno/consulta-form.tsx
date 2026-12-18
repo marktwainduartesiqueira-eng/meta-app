@@ -2,12 +2,11 @@
 
 import { useActionState, useState } from "react";
 import { ESTADOS, MODALIDADES } from "@/lib/dominio";
+import { campo } from "@/lib/ui";
 import { MODALIDADE_NOME, nomeEstado } from "@/lib/dominio";
 import { fmtNota, lerNota } from "@/lib/nota";
 import { consultar, type EstadoConsulta } from "./actions";
 
-const campo =
-  "mt-1 min-h-11 w-full rounded-xl border border-border bg-white px-3.5 py-2.5 text-base outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
 
 /**
  * Formulário da consulta: nota, modalidade e um estado. Antes de gastar a consulta do dia,
