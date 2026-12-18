@@ -1,39 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { chaveCidade, cidadeNoCampus, dicaDeCampus, limparCampus, normalizar, palavrasUteis } from "./texto";
+import { cidadeNoCampus, dicaDeCampus, normalizar, pontuacaoCampus, similaridadeNomes } from "./texto";
 
-describe("normalizar e palavras úteis", () => {
+describe("normalizar", () => {
   it("tira acento, pontuação e excesso de espaço", () => {
     expect(normalizar("  São  Luíz-MA | CEP: 65056-470 ")).toBe("SAO LUIZ MA CEP 65056 470");
     expect(normalizar("Cittá")).toBe("CITTA");
-  });
-  it("ignora de, da, do, e, campus, unidade, sede e polo", () => {
-    expect(palavrasUteis("Campus Sede da Universidade de Santa Cruz")).toEqual(["UNIVERSIDADE", "SANTA", "CRUZ"]);
-    expect(palavrasUteis("Unidade Polo Central")).toEqual(["CENTRAL"]);
-  });
-});
-
-describe("chaveCidade — grafias da mesma cidade", () => {
-  it("“São Luíz” = “São Luís”", () => {
-    expect(chaveCidade("São Luíz")).toBe(chaveCidade("SÃO LUÍS"));
-  });
-  it("“Lauro Freitas” = “Lauro de Freitas”", () => {
-    expect(chaveCidade("Lauro Freitas")).toBe(chaveCidade("LAURO DE FREITAS"));
-  });
-  it("acentos e caixa não importam (a lista do MEC traz “SãO LUíS”)", () => {
-    expect(chaveCidade("SãO LUíS")).toBe(chaveCidade("São Luís"));
-    expect(chaveCidade("Aracajú")).toBe(chaveCidade("ARACAJU"));
-  });
-  it("cidades diferentes continuam diferentes", () => {
-    expect(chaveCidade("Santa Cruz do Sul")).not.toBe(chaveCidade("Santa Cruz"));
-    expect(chaveCidade("Maceió")).not.toBe(chaveCidade("Macapá"));
-  });
-});
-
-describe("limparCampus", () => {
-  it("remove códigos entre parênteses, CEP e o que vem depois de |", () => {
-    expect(limparCampus("Campus Cittá - Rio de Janeiro/RJ (1108141)")).toBe("Campus Cittá - Rio de Janeiro/RJ");
-    expect(limparCampus("CAMPUS TURU (SEDE): São Luíz-MA | CEP 65056470")).toBe("CAMPUS TURU (SEDE): São Luíz-MA");
-    expect(limparCampus("Campus - Estância - Aracajú/SE (518)")).toBe("Campus - Estância - Aracajú/SE");
   });
 });
 
@@ -43,8 +14,15 @@ describe("cidadeNoCampus — a cidade é procurada só no campus", () => {
     expect(cidadeNoCampus("ARAPONGAS", "Campus Principal - Arapongas / PR")).toBe(true);
     expect(cidadeNoCampus("SÃO LUÍS", "CAMPUS TURU (SEDE): São Luíz-MA | CEP 65056470")).toBe(true);
   });
-  it("tolera grafia: Lauro Freitas / Lauro de Freitas", () => {
+  it("tolera grafia: Lauro Freitas / Lauro de Freitas, São Luíz / São Luís, acento e caixa", () => {
     expect(cidadeNoCampus("LAURO DE FREITAS", "Campus - Lauro Freitas/BA (105059)")).toBe(true);
+    expect(cidadeNoCampus("SÃO LUÍS", "Campus Renascença - São Luíz/MA")).toBe(true);
+    expect(cidadeNoCampus("SãO LUíS", "CAMPUS - SÃO LUÍS/MA")).toBe(true);
+    expect(cidadeNoCampus("ARACAJU", "Campus - Estância - Aracajú/SE (518)")).toBe(true);
+  });
+  it("ignora o código entre parênteses, o CEP e o que vem depois de |", () => {
+    expect(cidadeNoCampus("MACEIÓ", "Campus Maceió (1108141)")).toBe(true);
+    expect(cidadeNoCampus("MACAPÁ", "Campus Maceió | Macapá CEP 65056470")).toBe(false);
   });
   it("compara palavras inteiras e em sequência (não acha “Rio” em “Riozinho”, nem “Santa Cruz” em “Santa Luzia Cruz”)", () => {
     expect(cidadeNoCampus("RIO", "Campus Riozinho")).toBe(false);
@@ -69,8 +47,6 @@ describe("dicaDeCampus (lista do MEC)", () => {
     expect(dicaDeCampus("FACULDADE SEM HIFEN")).toBe("");
   });
 });
-
-import { palavrasDeLugar, pontuacaoCampus, similaridadeNomes } from "./texto";
 
 describe("similaridadeNomes", () => {
   it("nomes iguais valem 1, mesmo com caixa, acento e palavras pequenas diferentes", () => {
@@ -104,7 +80,7 @@ describe("pontuacaoCampus — desempate pelo nome do campus", () => {
     expect(args("UNIDADE SEDE", "Campus Aracaju - Centro")).toBeNull();
     expect(args("", "Campus Qualquer")).toBeNull();
   });
-  it("palavrasDeLugar unifica Z/S e tira o estado colado", () => {
-    expect(palavrasDeLugar("CAMPUS TURU (SEDE): São Luíz-MA | CEP 65056470")).toEqual(["TURU", "SAO", "LUIS", "MA"]);
+  it("grafias com Z/S e o estado colado não atrapalham a comparação", () => {
+    expect(pontuacaoCampus("TURU", "CAMPUS TURU (SEDE): São Luíz-MA | CEP 65056470", "UNIVERSIDADE CEUMA", "SÃO LUÍS")).toBe(1);
   });
 });

@@ -24,7 +24,6 @@ interface ConsultaRow {
   results: ResultadoSalvo;
 }
 
-/** Ficha do aluno: código, situação, envio pelo WhatsApp, ações e histórico de consultas. */
 export default async function FichaAluno({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ novo?: string }> }) {
   const [{ id }, { novo }] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

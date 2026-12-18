@@ -17,7 +17,7 @@ export function normalizar(s: string): string {
 }
 
 /** Palavras que carregam significado (sem "de", "da", "campus", "unidade", "sede", "polo"...). */
-export function palavrasUteis(s: string): string[] {
+function palavrasUteis(s: string): string[] {
   return normalizar(s)
     .split(" ")
     .filter((p) => p && !PALAVRAS_VAZIAS.has(p));
@@ -27,7 +27,7 @@ export function palavrasUteis(s: string): string[] {
  * Chave de uma cidade, para comparar grafias diferentes: sem acento e sem palavras pequenas,
  * e com Z e S unificados ("São Luíz" = "São Luís"; "Lauro Freitas" = "Lauro de Freitas").
  */
-export function chaveCidade(s: string): string {
+function chaveCidade(s: string): string {
   return palavrasUteis(s)
     .map((p) => p.replace(/Z/g, "S"))
     .join(" ");
@@ -37,7 +37,7 @@ export function chaveCidade(s: string): string {
  * Deixa só o texto do campus: sem códigos entre parênteses, sem CEP e sem o que vem depois de "|".
  * ("CAMPUS TURU (SEDE): São Luíz-MA | CEP 65056470" → "CAMPUS TURU : São Luíz-MA")
  */
-export function limparCampus(campus: string): string {
+function limparCampus(campus: string): string {
   return campus
     .split("|")[0]
     .replace(/\(\s*\d+\s*\)/g, " ") // códigos: (1108141)
@@ -73,7 +73,7 @@ export function dicaDeCampus(campusMec: string): string {
 // --- Casamento por nome e desempate por campus (PRD seções 4.2 e 4.3) ---
 
 /** Palavras do campus (ou de qualquer texto de lugar) com Z/S unificados, para comparar grafias. */
-export function palavrasDeLugar(s: string): string[] {
+function palavrasDeLugar(s: string): string[] {
   return palavrasUteis(limparCampus(s)).map((p) => p.replace(/Z/g, "S"));
 }
 

@@ -11,7 +11,6 @@ export const botao =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-bold transition";
 export const botaoSecundario = `${botao} border border-border-strong bg-white text-brand hover:bg-brand/5`;
 
-/** "Falar com meu consultor": abre o WhatsApp do consultor responsável com a mensagem pronta. */
 export function BotaoConsultor({ ctx, aluno }: { ctx: ContextoAluno; aluno: string }) {
   if (!ctx.consultorWhatsapp) return null;
   const href = linkWhatsApp(ctx.consultorWhatsapp, mensagemConsultor(ctx.consultorNome, aluno, ctx.ultima));
@@ -34,7 +33,6 @@ export function AvisoEstimativa() {
   );
 }
 
-/** Explicação curta, para leigos, das modalidades e do que significa a chance. */
 export function Explicacoes() {
   return (
     <details className="group rounded-2xl border border-border bg-white px-5 py-4 text-sm">
@@ -58,7 +56,6 @@ export function Explicacoes() {
   );
 }
 
-/** As faculdades de uma consulta: nome (sem link), cidade, estado, chance, base da estimativa e gráfico. */
 export function ResultadoLista({ items, editions, nota }: { items: SearchItem[]; editions: string[]; nota: number }) {
   return (
     <ul className="stagger grid gap-4">

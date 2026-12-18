@@ -62,7 +62,6 @@ export async function criarAluno(_prev: Resultado, form: FormData): Promise<Resu
   redirect(`/alunos/${data.id}?novo=1`);
 }
 
-/** Corrige nome e WhatsApp do aluno. */
 export async function editarAluno(alunoId: string, nome: string, whatsapp: string): Promise<Resultado> {
   const ctx = await equipe();
   if (!ctx || !id.safeParse(alunoId).success) return { erro: "Sem permissão." };

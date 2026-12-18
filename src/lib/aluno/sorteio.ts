@@ -1,7 +1,6 @@
 import type { Chance } from "@/lib/chance";
 import type { SearchItem } from "@/lib/search";
 
-/** Quantas faculdades cada consulta do aluno mostra. */
 export const POR_CONSULTA = 3;
 
 /** Ordem de preferência para completar quando faltar algum grupo. */
@@ -52,7 +51,6 @@ export function sortearFaculdades(itens: SearchItem[], vistos: Iterable<number>,
   return embaralhar(escolhidos, rng);
 }
 
-/** Em quantas edições a estimativa se baseia (edições com nota de referência). */
 export function edicoesComNota(it: SearchItem): number {
   return it.res.refs.filter((r) => r.ref !== null).length;
 }

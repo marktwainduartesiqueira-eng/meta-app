@@ -8,7 +8,6 @@ import { dataLongaBR } from "@/lib/datas";
 
 export const metadata: Metadata = { title: "Área do aluno" };
 
-/** Tela do aluno: saudação, validade, consulta do dia e contato do consultor. */
 export default async function AlunoPage() {
   const sessao = (await getSessaoAluno())!; // o layout já garantiu a sessão
   const ctx = await contextoAluno(sessao.studentId);

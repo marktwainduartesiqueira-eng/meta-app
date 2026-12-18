@@ -9,7 +9,6 @@ import { dataHoraBR } from "@/lib/datas";
 
 export const metadata: Metadata = { title: "Minhas consultas" };
 
-/** Consultas anteriores do aluno, com data e filtros; cada uma abre o resultado e o PDF. */
 export default async function MinhasConsultas() {
   const sessao = (await getSessaoAluno())!;
   const consultas = await consultasDoAluno(sessao.studentId);

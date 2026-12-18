@@ -48,4 +48,12 @@ no banco (RLS) e no `proxy.ts`; isto só evita divergência entre as telas. `lib
 - `eslint-disable` do `morphic-navbar` (componente de terceiros) e do `pdf/relatorio` (protegido).
 
 ## 9. Comentários e testes
-Ver a seção própria no final deste arquivo, preenchida ao fim da etapa.
+- **Comentários:** saíram 18 que só repetiam o nome da função ou o que o código já diz. Ficaram os que explicam algo de fora do
+  código (regra do FIES, do banco ou do PRD, limitação de biblioteca, motivo de uma ordem). Comentários dos arquivos protegidos e do `morphic-navbar` não foram tocados.
+- **Testes removidos (testavam a si mesmos ou a detalhes internos):** o do alfabeto do código (comparava a constante com ela mesma)
+  e o da mensagem do código (copiava o texto da implementação). `chaveCidade`, `limparCampus`, `palavrasUteis` e `palavrasDeLugar`
+  deixaram de ser exportadas; o comportamento delas continua coberto por `cidadeNoCampus`, `pontuacaoCampus` e `casamento.test.ts`
+  (conferido quebrando a unificação Z/S de propósito: 4 testes falharam).
+- **Testes reescritos:** a mensagem ao consultor confere os fatos (nome, estado, modalidade, nota), não a frase inteira.
+- **Testes novos:** `ehAdmin`, datas no horário de Brasília (dia 31/12 às 22h30 mesmo com o servidor em UTC), `lerNotaLivre` e o PDF
+  (é PDF de verdade, cabeçalho de cache, nome do arquivo). Total: 119 testes (antes 120).

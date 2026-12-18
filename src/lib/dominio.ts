@@ -1,6 +1,5 @@
 /** Vocabulário do FIES usado por pesquisa, relatório e área do aluno. Só dados; não importa nada do projeto. */
 
-/** 26 estados + Distrito Federal. */
 export const ESTADOS: [string, string][] = [
   ["AC", "Acre"], ["AL", "Alagoas"], ["AP", "Amapá"], ["AM", "Amazonas"], ["BA", "Bahia"], ["CE", "Ceará"],
   ["DF", "Distrito Federal"], ["ES", "Espírito Santo"], ["GO", "Goiás"], ["MA", "Maranhão"], ["MT", "Mato Grosso"],

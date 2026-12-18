@@ -3,16 +3,14 @@
 const CAMPO_BASE = "rounded-xl border border-border bg-white px-3.5 py-2.5 text-base";
 const CAMPO_FOCO = "outline-none focus:border-brand focus:ring-2 focus:ring-brand/20";
 
-/** Campo de formulário (login da equipe). */
 export const campoSimples = `w-full ${CAMPO_BASE} ${CAMPO_FOCO}`;
 
-/** Campo de formulário com rótulo acima. */
 export const campoComRotulo = `mt-1 w-full ${CAMPO_BASE} ${CAMPO_FOCO}`;
 
-/** Campo de formulário com altura mínima de toque (telas de aluno e de cadastro). */
+/** Campo com altura mínima de toque (telas do aluno e de cadastro). */
 export const campo = `mt-1 min-h-11 w-full ${CAMPO_BASE} ${CAMPO_FOCO}`;
 
-/** Campo sem foco destacado (filtros da pesquisa e importação). */
+/** Campos de filtro, sem foco destacado. */
 export const campoFiltro = `w-full ${CAMPO_BASE}`;
 export const campoFiltroComRotulo = `mt-1 w-full ${CAMPO_BASE}`;
 

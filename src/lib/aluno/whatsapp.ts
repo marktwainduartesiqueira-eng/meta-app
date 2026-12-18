@@ -5,7 +5,6 @@ import { fmtNota } from "@/lib/nota";
 /** Só DDD + número (10 ou 11 dígitos): acrescenta o código do Brasil. */
 const comPais = (digitos: string) => (digitos.length === 10 || digitos.length === 11 ? `55${digitos}` : digitos);
 
-/** Link wa.me com o número normalizado e a mensagem pronta. */
 export function linkWhatsApp(numero: string, texto: string): string {
   return `https://wa.me/${comPais(numero.replace(/\D/g, ""))}?text=${encodeURIComponent(texto)}`;
 }

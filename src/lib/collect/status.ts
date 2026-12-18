@@ -9,7 +9,6 @@ export function normalizeText(s: string): string {
     .trim();
 }
 
-/** Converte o texto da coluna Situação em uma categoria lógica. */
 export function classifyStatus(raw: string): StatusKind {
   const s = normalizeText(raw);
   if (/SELEC\w*\.? ?OUTRO CURSO/.test(s)) return "OUTRO_CURSO";

@@ -8,7 +8,6 @@ const AVISOS: Record<string, string> = {
   saiu: "Você saiu. Para entrar de novo, digite o seu código.",
 };
 
-/** Entrada do aluno: um único campo, o código enviado pelo consultor. */
 export default function AlunoForm({ aviso }: { aviso?: string | null }) {
   const [estado, action, pending] = useActionState<EstadoLoginAluno, FormData>(entrarComoAluno, {});
   const info = !estado.erro && aviso ? AVISOS[aviso] : undefined;

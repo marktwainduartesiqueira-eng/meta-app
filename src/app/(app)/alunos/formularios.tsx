@@ -26,7 +26,6 @@ function Mensagem({ r }: { r: Resultado }) {
   return null;
 }
 
-/** Novo aluno: nome, WhatsApp e consultor responsável (já preenchido com quem está criando). */
 export function NovoAlunoForm({ eu, admin, consultores }: { eu: string; admin: boolean; consultores: Consultor[] }) {
   const [estado, action, pending] = useActionState<Resultado, FormData>(criarAluno, {});
   return (
@@ -60,7 +59,6 @@ export function NovoAlunoForm({ eu, admin, consultores }: { eu: string; admin: b
   );
 }
 
-/** Admin: transferir todos os alunos de um consultor para outro. */
 export function TransferirTodosForm({ consultores }: { consultores: Consultor[] }) {
   const [estado, action, pending] = useActionState<Resultado, FormData>(transferirTodos, {});
   return (

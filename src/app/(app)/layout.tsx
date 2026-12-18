@@ -49,7 +49,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       : []),
   ];
 
-  // Mesmos links de antes (admin vê Importar e Usuários); o selo de pendentes continua em "Usuários".
   const navItems = Object.fromEntries(
     links.map((l) => [
       l.href,
